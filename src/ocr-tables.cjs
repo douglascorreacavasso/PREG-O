@@ -2,6 +2,7 @@
 // Geometria heurística, nunca uma tabela financeira validada.
 const {token}=require('./pdf-tables.cjs');
 const {align}=require('./ocr-columns.cjs');
+const {detect}=require('./ocr-year-headers.cjs');
 const MAX_ROWS=100,MAX_COLS=12;
 function reconstruct(r){
  if(!r||!Array.isArray(r.words)||r.words.length>5000||!Array.isArray(r.raster_size_px)||r.raster_size_px.length!==2)throw TypeError('OCR inválido');
@@ -39,6 +40,7 @@ function reconstruct(r){
   const bounds=[Math.min(...ws.map(w=>w.b[0])),Math.min(...ws.map(w=>w.b[1])),Math.max(...ws.map(w=>w.b[2])),Math.max(...ws.map(w=>w.b[3]))];
   rows.push({page:r.page,label,label_word_indices:labels.map(w=>w.i),box_px:bounds,cells,min_confidence:Math.min(...ws.map(w=>w.confidence)),requires_review:true});
  }
- return {schema:'pregao-ocr-row-candidates-v1',page:r.page,rows,column_alignment:align(rows),skipped_geometry:skipped,truncated,requires_review:true,approved:false};
+ const column_alignment=align(rows);
+ return {schema:'pregao-ocr-row-candidates-v1',page:r.page,rows,column_alignment,year_headers:detect(lines,rows,column_alignment),skipped_geometry:skipped,truncated,requires_review:true,approved:false};
 }
 module.exports={reconstruct};
