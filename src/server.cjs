@@ -39,7 +39,7 @@ function createServer(role,{token,store,peer,port=PORTS[role],uiToken=null,lente
      if(req.headers.host!=='127.0.0.1:'+server.address().port)throw new ApiError(403,'host não permitido');
      if(uiEnabled&&req.method==='GET'&&Object.hasOwn(assets,req.url)){
        const [file,type]=assets[req.url];const bytes=fs.readFileSync(path.join(__dirname,'..','UI',file));
-       res.writeHead(200,{'content-type':type,'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"});
+       res.writeHead(200,{'content-type':type,'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"});
        return res.end(bytes);
      }
      if(uiEnabled&&req.method==='POST'&&req.url==='/ui/pdf/ocr'){

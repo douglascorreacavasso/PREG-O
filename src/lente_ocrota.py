@@ -1,5 +1,7 @@
 """Lente: OCR opcional de uma página PDF, usando o reconhecedor existente do OCROTA."""
 import argparse
+import base64
+import io
 import hashlib
 import importlib.util
 import json
@@ -65,7 +67,7 @@ def validate_words(words, width, height):
                        'requires_review': True})
     return output
 
-def extract(pdf, page, ocrota_dir, lang='por+eng'):
+def extract(pdf, page, ocrota_dir, lang='por+eng', preview=False):
     if type(page) is not int or not 1 <= page <= MAX_PAGES or lang not in ('por', 'eng', 'por+eng'):
         raise ValueError('Página ou idioma inválido.')
     source = Path(pdf)
@@ -93,12 +95,24 @@ def extract(pdf, page, ocrota_dir, lang='por+eng'):
             if not (0 < w <= MAX_SIDE and 0 < h <= MAX_SIDE):
                 raise ValueError('Rasterização fora dos limites.')
             words = validate_words(recognize(image, lang=lang, psm=6), w, h)
-    return {'schema': 'pregao-ocrota-page-v1', 'document_sha256': digest,
+            visual = None
+            if preview:
+                buf = io.BytesIO()
+                image.convert('RGB').save(buf, format='JPEG', quality=85)
+                data_jpeg = buf.getvalue()
+                if len(data_jpeg) > 2 * 1024 * 1024:
+                    raise ValueError('Prévia JPEG acima de 2 MiB.')
+                visual = {'mime': 'image/jpeg', 'base64': base64.b64encode(data_jpeg).decode('ascii'),
+                          'sha256': hashlib.sha256(data_jpeg).hexdigest(), 'bytes': len(data_jpeg)}
+    result = {'schema': 'pregao-ocrota-page-v1', 'document_sha256': digest,
             'page': page, 'page_count': count, 'raster_size_px': [w, h],
             'ocrota_commit': OCROTA_COMMIT, 'ocrota_module_blob': OCROTA_BLOB,
             'language': lang, 'words': words, 'ocr_performed': True,
             'status': 'texto_ocr_nao_revisado' if words else 'sem_palavras_reconhecidas',
             'requires_review': True, 'approved': False, 'real_money': False}
+    if visual is not None:
+        result['preview'] = visual
+    return result
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -106,11 +120,12 @@ def main():
     parser.add_argument('--page', type=int, required=True)
     parser.add_argument('--ocrota-dir', default=os.environ.get('PREGAO_OCROTA_DIR'))
     parser.add_argument('--lang', choices=['por', 'eng', 'por+eng'], default='por+eng')
+    parser.add_argument('--preview', action='store_true', help='Inclui JPEG da rasterização para revisão visual.')
     args = parser.parse_args()
     if not args.ocrota_dir:
         parser.error('Informe --ocrota-dir ou PREGAO_OCROTA_DIR.')
     try:
-        print(json.dumps(extract(args.pdf, args.page, args.ocrota_dir, args.lang),
+        print(json.dumps(extract(args.pdf, args.page, args.ocrota_dir, args.lang, args.preview),
                          ensure_ascii=True, allow_nan=False, indent=2))
     except Exception as exc:
         parser.exit(1, 'Falha OCR: ' + str(exc) + '\n')

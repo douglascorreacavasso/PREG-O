@@ -20,7 +20,13 @@ async function main(){
   assert.match(result.words.map(w=>w.text).join(' '),/RECEITA\s+1000/i);
   assert.equal(result.approved,false);assert.equal(result.ocr_performed,true);
   assert.equal((await send({'x-pregao-page':'2'})).status,422);
-  console.log('OCR HTTP: 10 asserções reais em PDF rasterizado.');
+  const preview=Buffer.from(result.preview.base64,'base64');
+  assert.equal(result.preview.mime,'image/jpeg');
+  assert.equal(preview.length,result.preview.bytes);
+  assert.equal(createHash('sha256').update(preview).digest('hex'),result.preview.sha256);
+  assert.ok(preview[0]===255&&preview[1]===216&&preview.at(-2)===255&&preview.at(-1)===217);
+  assert.throws(()=>require('../src/ocr-http.cjs').verifyPreview({...result,preview:{...result.preview,sha256:'0'.repeat(64)}}),/integridade/);
+  console.log('OCR HTTP: 15 asserções reais em PDF rasterizado, incluindo prévia JPEG.');
  }finally{if(plenario)await plenario.close();if(lente)await lente.close();fs.rmSync(dir,{recursive:true,force:true})}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

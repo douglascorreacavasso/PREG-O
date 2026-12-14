@@ -1,6 +1,6 @@
 {
   "name": "pregao",
-  "version": "0.0.22",
+  "version": "0.0.23",
   "private": true,
   "description": "PREGÃO — base experimental local, somente simulação",
   "engines": {

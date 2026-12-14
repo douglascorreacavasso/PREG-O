@@ -95,11 +95,12 @@ $('study').addEventListener('submit',async e=>{
 
 let pdfResult=null,pdfController=null,pdfReview=null,pdfOriginalFile=null,ocrController=null;
 const ocrPages=new Map();
+const ocrPreviews=new Map();let previewGeneration=0;
 $('pdf-run').disabled=!valid;
 function confirmDiscard(){return !pdfReview||pdfReview.snapshot().reviewed_cells===0||window.confirm('Há decisões nesta sessão. Continuar pode descartá-las. Salve a revisão antes, se necessário. Continuar?')}
 function clearPdf(){
  if(ocrController){ocrController.abort();ocrController=null}
- ocrPages.clear();pdfOriginalFile=null;pdfResult=null;pdfReview=null;renderOcr();updateLibraryButtons();$('review-import-file').value='';clearReviewExport();$('review-cell').replaceChildren();$('review-status').textContent='';$('pdf-results').hidden=true;$('pdf-info').textContent='';$('pdf-text').textContent='';$('pdf-page-status').textContent='';$('pdf-page').replaceChildren();$('pdf-table-rows').replaceChildren();$('pdf-table-status').textContent='';
+ ocrPages.clear();ocrPreviews.clear();pdfOriginalFile=null;pdfResult=null;pdfReview=null;renderOcr();updateLibraryButtons();$('review-import-file').value='';clearReviewExport();$('review-cell').replaceChildren();$('review-status').textContent='';$('pdf-results').hidden=true;$('pdf-info').textContent='';$('pdf-text').textContent='';$('pdf-page-status').textContent='';$('pdf-page').replaceChildren();$('pdf-table-rows').replaceChildren();$('pdf-table-status').textContent='';
 }
 function showPdfPage(){
  const page=pdfResult?.pages[Number($('pdf-page').value)];
@@ -255,6 +256,7 @@ function renderOcr(){
  $('ocr-results').hidden=!r;
  $('ocr-summary').textContent=r?'Página '+r.page+' · '+r.words.length+' palavras · '+r.raster_size_px.join(' × ')+' px · '+r.language+' · não revisado.':'';
  $('ocr-words').replaceChildren(...(r?.words||[]).map(w=>tableRow([w.text,w.confidence.toFixed(1),w.box_px.join(', ')])));
+ renderOcrPreview(r);
  $('ocr-status').textContent=ocrController?'OCR local em andamento.':r?'Resultado disponível para conferência.':'Nenhum OCR desta página nesta sessão.';
 }
 $('ocr-run').addEventListener('click',async()=>{
@@ -267,9 +269,50 @@ $('ocr-run').addEventListener('click',async()=>{
   const result=await r.json();if(!r.ok)throw Error(result.error||'OCR indisponível');
   if(ocrController!==controller||pdfResult!==doc)return;
   if(result.document_sha256!==doc.sha256||result.page!==page||result.language!==lang)throw Error('Documento ou página divergente.');
-  ocrPages.set(page,result);ocrController=null;renderOcr();
+  const {preview,...evidence}=result;
+  ocrPreviews.delete(page);ocrPreviews.set(page,preview);
+  while(ocrPreviews.size>4)ocrPreviews.delete(ocrPreviews.keys().next().value);
+  ocrPages.set(page,evidence);ocrController=null;renderOcr();
  }catch(e){if(ocrController===controller){ocrController=null;renderOcr();$('ocr-status').textContent=e.name==='AbortError'?'Espera interrompida; o serviço pode continuar até terminar.':'Falha: '+e.message}}
  finally{clearTimeout(timer);if(ocrController===controller){ocrController=null;renderOcr()}}
 });
 $('ocr-cancel').addEventListener('click',()=>{if(ocrController){ocrController.abort();ocrController=null;renderOcr();$('ocr-status').textContent='Espera interrompida; o serviço pode continuar até terminar.'}});
+function renderOcrPreview(r,keepSelection=false){
+ const canvas=$('ocr-preview'),focus=$('ocr-focus'),selected=keepSelection?focus.value:'',generation=++previewGeneration;
+ canvas.hidden=true;canvas.width=1;canvas.height=1;
+ if(!keepSelection){
+  focus.replaceChildren(...[{text:'Todas as palavras',value:''},...(r?.words||[]).map((w,i)=>({text:w.text+' · '+w.confidence.toFixed(1)+' · #'+(i+1),value:String(i)}))].map(x=>{const o=document.createElement('option');o.textContent=x.text;o.value=x.value;return o}));
+ }
+ focus.disabled=!r?.words.length;
+ const preview=r&&ocrPreviews.get(r.page);
+ if(!preview){$('ocr-preview-status').textContent=r?'Prévia não está no cache desta sessão; execute o OCR novamente.':'';return}
+ $('ocr-preview-status').textContent='Carregando prévia local...';
+ const image=new Image();
+ image.onload=()=>{
+  if(generation!==previewGeneration)return;
+  const [w,h]=r.raster_size_px;
+  if(image.naturalWidth!==w||image.naturalHeight!==h){$('ocr-preview-status').textContent='Dimensões da prévia divergentes.';return}
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d');if(!ctx){$('ocr-preview-status').textContent='Canvas indisponível.';return}
+  ctx.drawImage(image,0,0);ctx.lineWidth=Math.max(2,w/650);
+  const threshold=Number($('ocr-threshold').value);
+  if($('ocr-boxes').checked){
+   r.words.forEach((word,i)=>{
+    if(selected!==''&&String(i)===selected)return;
+    const [x,y,X,Y]=word.box_px;
+    ctx.strokeStyle=word.confidence<threshold?'#e18a00':'#07853b';
+    ctx.strokeRect(x,y,X-x,Y-y);
+   });
+  }
+  if(selected!==''&&r.words[Number(selected)]){
+   const [x,y,X,Y]=r.words[Number(selected)].box_px;
+   ctx.strokeStyle='#1469e8';ctx.lineWidth=Math.max(4,w/400);ctx.strokeRect(x,y,X-x,Y-y);
+  }
+  canvas.classList.toggle('ocr-actual',$('ocr-zoom').value==='actual');
+  canvas.hidden=false;$('ocr-preview-status').textContent='Página '+r.page+' — conferência visual, não homologada.';
+ };
+ image.onerror=()=>{if(generation===previewGeneration)$('ocr-preview-status').textContent='Não foi possível decodificar a prévia.'};
+ image.src='data:image/jpeg;base64,'+preview.base64;
+}
+for(const id of ['ocr-boxes','ocr-threshold','ocr-zoom','ocr-focus'])$(id).addEventListener('change',()=>renderOcrPreview(ocrPages.get(ocrSelected()),true));
 renderOcr();

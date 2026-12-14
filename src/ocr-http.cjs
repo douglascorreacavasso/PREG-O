@@ -4,6 +4,13 @@ const run=require('node:util').promisify(execFile);
 const {ApiError,VERSION}=require('./routes.cjs'),{MAX_BYTES}=require('./lente-pdf.cjs'),contract=require('./ocr-contract.cjs');
 const MAX_RESPONSE=8*1024*1024;
 const digest=b=>createHash('sha256').update(b).digest('hex');
+function verifyPreview(r){
+ const p=r.preview;
+ if(!p||p.mime!=='image/jpeg'||typeof p.base64!=='string'||p.base64.length>2796204||!Number.isInteger(p.bytes)||p.bytes<4||p.bytes>2*1024*1024)throw Error('prévia inválida');
+ const b=Buffer.from(p.base64,'base64');
+ if(b.length!==p.bytes||b.toString('base64')!==p.base64||b[0]!==255||b[1]!==216||b.at(-2)!==255||b.at(-1)!==217||digest(b)!==p.sha256)throw Error('integridade da prévia divergente');
+ return r;
+}
 function options(req){try{return contract.options(req.headers['x-pregao-page'],req.headers['x-pregao-language'])}catch(e){throw new ApiError(400,e.message)}}
 async function extract(bytes,opt){
  if(!Buffer.isBuffer(bytes)||bytes.length>MAX_BYTES||bytes.subarray(0,5).toString('ascii')!=='%PDF-')throw new ApiError(400,'PDF inválido.');
@@ -12,9 +19,9 @@ async function extract(bytes,opt){
  try{
   const file=path.join(dir,'document.pdf');await fs.writeFile(file,bytes,{mode:0o600});
   let out;
-  try{out=await run(process.env.PREGAO_PYTHON||'python',[path.join(__dirname,'lente_ocrota.py'),file,'--page',String(opt.page),'--lang',opt.lang,'--ocrota-dir',path.resolve(process.env.PREGAO_OCROTA_DIR)],{timeout:175000,maxBuffer:MAX_RESPONSE,killSignal:'SIGKILL',windowsHide:true,env:{...process.env,TMPDIR:dir,TEMP:dir,TMP:dir}})}
+  try{out=await run(process.env.PREGAO_PYTHON||'python',[path.join(__dirname,'lente_ocrota.py'),file,'--page',String(opt.page),'--lang',opt.lang,'--ocrota-dir',path.resolve(process.env.PREGAO_OCROTA_DIR),'--preview'],{timeout:175000,maxBuffer:MAX_RESPONSE,killSignal:'SIGKILL',windowsHide:true,env:{...process.env,TMPDIR:dir,TEMP:dir,TMP:dir}})}
   catch(e){throw new ApiError(e.code==='ENOENT'?503:422,e.code==='ENOENT'?'Python local indisponível.':'OCR não concluído. Confira página, versão OCROTA, Python, Poppler e idiomas do Tesseract.')}
-  try{return contract.validate(JSON.parse(out.stdout),digest(bytes),opt)}catch{throw new ApiError(503,'Resposta OCR incompatível.')}
+  try{return verifyPreview(contract.validate(JSON.parse(out.stdout),digest(bytes),opt))}catch{throw new ApiError(503,'Resposta OCR incompatível.')}
  }finally{await fs.rm(dir,{recursive:true,force:true})}
 }
 async function forward(bytes,token,port,opt){
@@ -25,7 +32,7 @@ async function forward(bytes,token,port,opt){
   const v=JSON.parse(Buffer.concat(chunks).toString('utf8'));
   if(v.api_version!==VERSION||v.service!=='lente')throw Error('contrato incompatível');
   if(!r.ok)throw new ApiError([400,413,415,422,429,503].includes(r.status)?r.status:503,typeof v.error==='string'?v.error.slice(0,250):'Lente indisponível');
-  return contract.validate(v.data,digest(bytes),opt);
+  return verifyPreview(contract.validate(v.data,digest(bytes),opt));
  }catch(e){if(e instanceof ApiError)throw e;throw new ApiError(503,'OCR indisponível ou resposta incompatível.')}
 }
-module.exports={options,extract,forward};
+module.exports={options,extract,forward,verifyPreview};
