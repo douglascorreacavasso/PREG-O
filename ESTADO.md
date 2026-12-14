@@ -11,6 +11,7 @@
 - **Aval do doug:** página em `Downloads\Feedbacks - Bolsa de Valores PREGÃO (ajustes aplicados 07.12)` (4 itens: pedido inicial, 5 programas sem redundância, nomes novos, marcador "confiante demais"); fonte: `Feedbacks\_montar\entregasjustesolsa.json`. Aguarda o feedback dele.
 
 ### Histórico (mais novo em cima)
+- 14/12: v0.0.25, colunas OCR alinhadas por borda direita, células ausentes sem deslocamento; 400020 verificações sintéticas incluindo regressão; CI/visual pendentes.
 - 14/12: v0.0.24, linhas tabulares OCR com evidência espacial e localização, correção da limpeza Chromium; 200011 verificações sintéticas sem falhas; nova CI pendente.
 - 14/12: v0.0.23, prévia da rasterização OCR, sobreposição de caixas, limiar e seleção de palavra; quatro scripts compilados, nova CI/visual pendentes.
 - 14/12: migração da base operacional v0.0.22 para PREG-O, ferramenta especializada de BOLSA-DE-VALORES. Acervo original preservado na origem; nova CI pendente.
