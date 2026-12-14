@@ -256,10 +256,11 @@ function renderOcr(){
  $('ocr-results').hidden=!r;
  $('ocr-summary').textContent=r?'Página '+r.page+' · '+r.words.length+' palavras · '+r.raster_size_px.join(' × ')+' px · '+r.language+' · não revisado.':'';
  $('ocr-words').replaceChildren(...(r?.words||[]).map(w=>tableRow([w.text,w.confidence.toFixed(1),w.box_px.join(', ')])));
- const candidates=r?.row_candidates;
+ const candidates=r?.row_candidates,alignment=candidates?.column_alignment;
+ $('ocr-column-status').textContent=alignment?alignment.columns.length+' colunas candidatas · '+alignment.unassigned+' células sem associação'+(alignment.overflow?' · excesso de colunas':'')+' · alinhamento pela borda direita, não por exercício.':'';
  $('ocr-table-status').textContent=candidates?candidates.rows.length+' linhas candidatas · '+candidates.skipped_geometry+' recusadas por geometria'+(candidates.truncated?' · limite atingido':'')+' · revisão obrigatória.':'';
- $('ocr-table-rows').replaceChildren(...(candidates?.rows||[]).flatMap(row=>row.cells.map(cell=>{
-  const suffix=cell.kind==='percent'?'%':'',tr=tableRow([row.label,cell.raw,cell.pt===null?'N/D':cell.pt+suffix,cell.en===null?'N/D':cell.en+suffix,cell.confidence.toFixed(1)]);
+ $('ocr-table-rows').replaceChildren(...(candidates?.rows||[]) .flatMap((row,ri)=>row.cells.map((cell,ci)=>{
+  const suffix=cell.kind==='percent'?'%':'',tr=tableRow([row.label,alignment?.assignments[ri]?.[ci]??'Indefinida',cell.raw,cell.pt===null?'N/D':cell.pt+suffix,cell.en===null?'N/D':cell.en+suffix,cell.confidence.toFixed(1)]);
   if(cell.ambiguous)tr.className='pdf-ambiguous';
   const td=document.createElement('td'),button=document.createElement('button');button.type='button';button.textContent='Localizar';button.title='Destacar palavra OCR na prévia';button.addEventListener('click',()=>{$('ocr-focus').value=String(cell.word_index);renderOcrPreview(r,true);$('ocr-preview-scroll').scrollIntoView({block:'nearest'})});td.append(button);tr.append(td);return tr;
  })));
