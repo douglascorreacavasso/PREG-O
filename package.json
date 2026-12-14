@@ -1,0 +1,20 @@
+{
+  "name": "pregao",
+  "version": "0.0.22",
+  "private": true,
+  "description": "PREGÃO — base experimental local, somente simulação",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/supervisor.cjs",
+    "test": "node testes/core.test.cjs && node testes/journal.test.cjs && node testes/routes.test.cjs && node testes/demo.test.cjs && node testes/analytics.test.cjs && node testes/validation.test.cjs && node testes/provenance.test.cjs && node testes/archive.test.cjs && node testes/chart.test.cjs && node testes/portfolio.test.cjs && node testes/rebalance.test.cjs && node testes/fundamentals.test.cjs && node testes/fundamental-history.test.cjs && node testes/pdf-tables.test.cjs && node testes/pdf-review.test.cjs && node testes/pdf-review-restore.test.cjs && node testes/ocr-contract.test.cjs",
+    "test:integration": "node testes/storage.test.cjs && node testes/http.test.cjs && node testes/process.test.cjs",
+    "inventory:origins": "node src/archive-inventory.cjs",
+    "lente:pdf": "node src/lente-pdf.cjs",
+    "test:pdf": "node testes/lente-pdf.test.cjs && node testes/lente-http.test.cjs",
+    "test:review-browser": "node testes/review-library.browser.cjs",
+    "test:ocr-contract": "python -m unittest discover -s testes -p test_lente_ocrota.py",
+    "test:ocr-http": "node testes/ocr-http.test.cjs"
+  }
+}
