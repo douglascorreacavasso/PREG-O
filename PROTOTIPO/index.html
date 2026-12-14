@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PREGÃO · protótipo de tela (dados ilustrativos)</title>
+<style>
+:root{--bg:#14161c;--pn:#1c1f27;--pn2:#232733;--bd:#2e3342;--tx:#e6e3da;--mu:#9aa0ad;--ac:#e0b862;--vd:#6fbf8e;--vm:#d9777a;--az:#7aa7d9;--am:#d8a657;--tour-bg:#f4ead2;--tour-fg:#2b2135;--tour-acc:#e8c872}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.5 'Segoe UI',system-ui,sans-serif}
+.num{font-family:'Cascadia Mono',Consolas,monospace;font-variant-numeric:tabular-nums}
+#app{display:grid;grid-template-columns:230px 1fr;grid-template-rows:auto auto 1fr;height:100%}
+#faixa{grid-column:1/3;background:#2a2417;border-bottom:1px solid #4a3e1f;color:#ecd9a2;padding:6px 16px;font-size:13.5px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#faixa b{color:#f5e3ae}
+#topo{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--pn);border-bottom:1px solid var(--bd)}
+#topo .logo{font-weight:600;font-size:17px;letter-spacing:.2px}
+#topo .logo span{color:var(--ac)}
+#busca{flex:1;max-width:420px;background:var(--bg);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:8px 12px;font:inherit}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px solid var(--bd);background:var(--pn2);font-size:13px;color:var(--mu)}
+.chip.ok{color:var(--vd);border-color:#2f5a44}.chip.av{color:var(--am);border-color:#5b4a26}.chip.ruim{color:var(--vm);border-color:#5e2f31}
+.bt{font:inherit;font-size:14px;color:var(--tx);background:var(--pn2);border:1px solid var(--bd);border-radius:10px;padding:7px 14px;cursor:pointer}
+.bt:hover{background:#2b3040}.bt.pri{background:var(--ac);color:#241c08;border-color:transparent;font-weight:600}.bt.pri:hover{filter:brightness(1.05)}
+.bt.mini{padding:3px 10px;font-size:13px}
+nav{background:var(--pn);border-right:1px solid var(--bd);padding:10px 8px;overflow:auto}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--mu);font:inherit;padding:9px 12px;border-radius:10px;cursor:pointer}
+nav button:hover{background:var(--pn2);color:var(--tx)}nav button.on{background:var(--pn2);color:var(--ac)}
+nav h4{margin:14px 12px 4px;font-size:12px;font-weight:600;color:#7b8191;text-transform:uppercase;letter-spacing:.8px}
+.prog{display:flex;justify-content:space-between;align-items:center;padding:4px 12px;font-size:13px;color:var(--mu)}
+.dot{width:9px;height:9px;border-radius:50%;background:#555;display:inline-block}.dot.on{background:var(--vd)}.dot.off{background:#7b4a4c}
+main{overflow:auto;padding:18px 22px 40px}
+section.tela{display:none}section.tela.on{display:block}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--mu);margin:0 0 16px}
+.grade{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:14px 16px}
+.card h3{margin:0 0 8px;font-size:15px;color:#cfd2da;font-weight:600}
+.kpi{font-size:26px;font-weight:600}.kpi small{font-size:13px;color:var(--mu);font-weight:400}
+.vd{color:var(--vd)}.vm{color:var(--vm)}.am{color:var(--am)}.az{color:var(--az)}.mu{color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mu);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd)}
+td{padding:7px 8px;border-bottom:1px solid #262a36}
+td.r,th.r{text-align:right}
+.conf{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid transparent;margin-left:6px;vertical-align:middle}
+.conf.ok{background:#1f3a2c;color:var(--vd);border-color:#2f5a44}.conf.demais{background:#3b3220;color:var(--am);border-color:#7a6430}
+.conf.demais::before{content:"◉ "}.conf.ok::before{content:"● "}
+@media(prefers-reduced-motion:no-preference){.conf.demais{animation:pulsa 1.3s ease-in-out infinite}@keyframes pulsa{0%,100%{box-shadow:0 0 0 0 rgba(224,184,98,.55)}50%{box-shadow:0 0 0 7px rgba(224,184,98,0)}}}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;background:#2a2f3d;color:#bfc4d0}
+.tag.vd{background:#1f3a2c;color:var(--vd)}.tag.vm{background:#3d2325;color:var(--vm)}.tag.am{background:#3b3220;color:var(--am)}.tag.az{background:#1f2f43;color:var(--az)}
+.bar{height:8px;border-radius:5px;background:#2a2f3d;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+svg text{fill:#9aa0ad;font:11px 'Cascadia Mono',Consolas,monospace}
+.dropzone{border:2px dashed #3b4256;border-radius:14px;padding:24px;text-align:center;color:var(--mu)}
+.pino{position:absolute;transform:translate(-50%,-100%);background:var(--ac);color:#241c08;border-radius:999px;font-size:12px;padding:1px 8px;cursor:pointer;font-weight:600}
+.cartao{position:relative}
+.fala{border-left:3px solid var(--bd);padding:4px 12px;margin:8px 0}.fala.touro{border-color:var(--vd)}.fala.urso{border-color:var(--vm)}.fala.arb{border-color:var(--ac)}
+.fala b{font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.lista{list-style:none;margin:0;padding:0}.lista li{padding:6px 0;border-bottom:1px solid #262a36;display:flex;gap:10px;align-items:flex-start}
+#dica{position:fixed;z-index:8000;pointer-events:none;max-width:300px;background:#f4ead2;color:#2b2135;border-radius:10px;padding:8px 12px;font-size:13.5px;box-shadow:0 6px 22px rgba(0,0,0,.45);display:none}
+#dica b{display:block;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f4ead2;color:#2b2135;border-radius:12px;padding:10px 18px;font-size:14px;display:none;z-index:8500;max-width:560px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#modal{position:fixed;inset:0;background:rgba(8,9,14,.7);display:none;align-items:center;justify-content:center;z-index:8200}
+#modal .caixa{background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:20px 24px;max-width:640px;width:92%;max-height:86vh;overflow:auto}
+.passo{display:flex;gap:12px;align-items:flex-start;margin:10px 0}.passo .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pn2);border:1px solid var(--bd);display:grid;place-items:center;font-size:13px;color:var(--ac)}
+textarea.regra{width:100%;min-height:96px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font:inherit;padding:10px}
+.papel{padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--pn2)}.papel b{display:block;font-size:14px}.papel small{color:var(--mu)}
+.papel.p2{opacity:.6}
+.heat td{text-align:center;font-family:'Cascadia Mono',Consolas,monospace;font-size:13px}
+.arq{display:flex;flex-direction:column;gap:6px}
+.sel{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sel .bt.on{background:#3a3220;border-color:#6d5a2a;color:var(--ac)}
+.cadeado{opacity:.85}
+@media(prefers-reduced-motion:no-preference){.tela.on{animation:ap .18s ease-out}@keyframes ap{from{opacity:.4}to{opacity:1}}}
+
+/* Reflow do protótipo: mantém todas as abas acessíveis sem comprimir o conteúdo. */
+#app{grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+#topo{flex-wrap:wrap} #busca{min-width:0}
+main,.grade,.card{min-width:0}
+.card{overflow-wrap:anywhere}
+.card table{display:block;max-width:100%;overflow-x:auto}
+#dica{max-width:min(300px,calc(100vw - 16px));overflow-wrap:anywhere}
+#toast{max-width:min(560px,calc(100vw - 24px));width:max-content}
+#chip-fonte{cursor:pointer}
+@media(max-width:760px){
+  #app{display:flex;flex-direction:column;height:auto;min-height:100%}
+  #faixa,#topo{padding:8px 12px;gap:8px}
+  #topo .logo{flex-basis:100%}
+  #busca{flex-basis:100%;max-width:none}
+  nav{display:flex;gap:6px;overflow-x:auto;flex:none;padding:6px 8px;border-right:0;border-bottom:1px solid var(--bd)}
+  nav button{width:auto;white-space:nowrap;flex:none;padding:8px 10px}
+  nav h4,nav .prog{display:none}
+  main{padding:12px;overflow:visible}
+  .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
+  .card{padding:12px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="faixa"><b>PROTÓTIPO DE TELA — dados ilustrativos.</b> Os ativos (ABCD3, MODL4…) são inventados e onde há “X” o número ainda não existe: só o desenho é real. <b>Nada aqui é recomendação nem cotação real.</b> Nenhum botão faz operação com dinheiro.</div>
+  <header id="topo">
+    <div class="logo">PREGÃO <span>· mesa de estudo</span></div>
+    <input id="busca" placeholder="Buscar ativo, empresa ou setor… (ex.: ABCD3)" data-dica="Busca|Digite o código ou o nome do ativo. Ações, FIIs, ETFs, BDRs, índices, câmbio e juros.">
+    <span class="chip ok cadeado" id="chip-papel" data-dica="Carteira de papel|Tudo é simulação. Não existe ordem de corretora, chave de corretora nem dinheiro real neste programa. Este cadeado não se desliga.">🔒 sem dinheiro real</span>
+    <button type="button" class="chip av" id="chip-fonte" data-dica="Qualidade dos dados|Mostra se alguma fonte está atrasada ou fora do ar. Clique para ver de onde vem cada número.">● 1 fonte atrasada</button>
+    <button class="bt" id="bt-tutorial" data-dica="Passo a passo|Balões que apontam cada parte da tela, na ordem de uso. Esc sai; setas andam.">❔ Passo a passo</button>
+    <button class="bt" id="bt-aula" data-dica="Modo aula|Aulas curtas estilo jogo para aprender balanço, gráfico, risco e imposto, com dados fictícios. Nada real é gravado.">🎓 Modo aula</button>
+  </header>
+  <nav id="menu">
+    <h4>Trabalho</h4>
+    <button data-tela="inicio" class="on" data-dica="Início|Novo estudo, estudos recentes e modos específicos.">🏠 Início</button>
+    <button data-tela="painel" data-dica="Painel do dia|O resumo da manhã: macro, agenda, alertas e a carteira de papel.">📊 Painel do dia</button>
+    <button data-tela="ativo" data-dica="Ativo|Gráfico, indicadores, fundamentos, notícias e o parecer sobre um ativo.">📈 Ativo</button>
+    <button data-tela="mesa" data-dica="Mesa de agentes|Os papéis de análise trabalhando, o debate touro × urso e o parecer do Árbitro.">🧠 Mesa de agentes</button>
+    <button data-tela="lab" data-dica="Laboratório|Escrever uma regra em português, testar com custos e impostos e ver se passa na prova.">🧪 Laboratório</button>
+    <button data-tela="carteira" data-dica="Carteira e risco|A carteira de papel, o risco e o simulador de “e se?”.">💼 Carteira e risco</button>
+    <button data-tela="leitor" data-dica="Leitor|Arraste um PDF, um print de gráfico ou um áudio e veja o que foi extraído.">🔎 Leitor</button>
+    <button data-tela="diario" data-dica="Diário|Cada decisão gravada antes do resultado, e depois comparada com o que aconteceu.">📓 Diário</button>
+    <h4>Sistema</h4>
+    <button data-tela="ajustes" data-dica="Fontes e ajustes|De onde vem cada dado, regras de imposto com data, celular e restaurar o padrão.">⚙️ Fontes e ajustes</button>
+    <button data-tela="programas" data-dica="Programas ligados|Os cinco programas do PREGÃO, as portas e como conversam.">🧩 Programas ligados</button>
+    <h4>Programas (portas)</h4>
+    <div class="prog"><span>Plenário 47950</span><span class="dot on"></span></div>
+    <div class="prog"><span>Atalaia 47951</span><span class="dot on"></span></div>
+    <div class="prog"><span>Lente 47952</span><span class="dot off"></span></div>
+    <div class="prog"><span>Provador 47953</span><span class="dot on"></span></div>
+    <div class="prog"><span>Sentinela 47954</span><span class="dot on"></span></div>
+    <div class="prog"><span>Pesquisador 47910</span><span class="dot on"></span></div>
+  </nav>
+  <main>
+
+  <!-- INÍCIO -->
+  <section class="tela on" id="t-inicio">
+    <h1>PREGÃO · mesa de estudo</h1>
+    <p class="sub">Um agente que lê números, gráficos, documentos e áudio, debate os dois lados e mostra a prova. Ele estuda e simula; <b>não opera com dinheiro real</b>.</p>
+    <div class="grade g3">
+      <div class="card">
+        <h3>Novo</h3>
+        <button class="bt pri" id="bt-novo" style="width:100%;padding:16px;font-size:16px" data-dica="Novo estudo|Começa o estudo de um ativo ou de uma ideia: escolhe o ativo, os papéis que vão trabalhar e o prazo.">＋ Novo estudo</button>
+        <p class="mu" style="margin:10px 0 0">Escolha o ativo (ou uma ideia, como “empresas que pagam dividendo e têm pouca dívida”).</p>
+      </div>
+      <div class="card">
+        <h3>Recentes</h3>
+        <ul class="lista" id="recentes">
+          <li><span class="tag az">ativo</span><div><a href="#" data-ir="ativo">ABCD3 — Mercantil ABCD (fictícia)</a><br><small class="mu">parecer de ontem · confiança média</small></div></li>
+          <li><span class="tag az">ativo</span><div><a href="#" data-ir="ativo">MODL4 — Modelo Industrial (fictícia)</a> <span class="conf demais" data-dica="Confiante demais|Aviso só visual: a confiança do parecer está alta, mas ainda não há prova no Provador. Não bloqueia nada; só chama a sua atenção.">confiante demais</span><br><small class="mu">confiança alta · sem prova no Provador</small></div></li>
+          <li><span class="tag am">regra</span><div><a href="#" data-ir="lab">Preço abaixo da média de 200 dias</a> <span class="conf ok" data-dica="Confiante|Confiança alta e com prova: passou no teste fora da amostra, com custos e imposto. É só um marcador visual.">confiante</span><br><small class="mu">passou na prova fora da amostra · 4 tentativas</small></div></li>
+          <li><span class="tag am">regra</span><div><a href="#" data-ir="lab">Cruzamento de médias 9×21</a><br><small class="mu">não passou na prova · 37 tentativas</small></div></li>
+          <li><span class="tag vd">leitura</span><div><a href="#" data-ir="leitor">Balanço 3T26 (PDF) · 14 páginas</a><br><small class="mu">tabelas extraídas e conferidas</small></div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Modos</h3>
+        <ul class="lista">
+          <li>🌅 <div><a href="#" data-ir="painel">Painel do dia</a><br><small class="mu">o que mudou desde ontem</small></div></li>
+          <li>🧪 <div><a href="#" data-ir="lab">Provar uma ideia</a><br><small class="mu">regra → teste honesto</small></div></li>
+          <li>📄 <div><a href="#" data-ir="leitor">Ler um documento</a><br><small class="mu">PDF, gráfico em imagem, áudio</small></div></li>
+          <li>👁️ <div><a href="#" id="modo-ota">Observar minha tela</a><br><small class="mu">explica o que a corretora mostra; nunca clica</small></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Como o agente trabalha (em quatro passos)</h3>
+      <div class="passo"><div class="n">1</div><div><b>Dados</b> chegam com data, origem e licença (programa <i>Dados</i>).</div></div>
+      <div class="passo"><div class="n">2</div><div><b>Papéis</b> analisam: números, gráfico, notícias, macro. O <i>touro</i> e o <i>urso</i> debatem.</div></div>
+      <div class="passo"><div class="n">3</div><div><b>Laboratório</b> transforma a tese em regra e testa com custo e imposto. O contador de tentativas reduz a nota.</div></div>
+      <div class="passo"><div class="n">4</div><div><b>Guarda</b> confere risco e regras, grava no diário <i>antes</i> do resultado e diz “não” quando falta prova.</div></div>
+    </div>
+  </section>
+
+  <!-- PAINEL -->
+  <section class="tela" id="t-painel">
+    <h1>Painel do dia</h1>
+    <p class="sub">Sexta, 06/12/2026 · números ilustrativos</p>
+    <div class="grade g4">
+      <div class="card" data-dica="Selic|Taxa básica de juros. Fonte no programa real: Banco Central (série 11)."><h3>Selic</h3><div class="kpi num">XX,XX%<small> a.a.</small></div><small class="mu">fonte: BCB · atualizado hoje 09:02</small></div>
+      <div class="card" data-dica="Inflação|IPCA acumulado em 12 meses. Fonte no programa real: Banco Central."><h3>IPCA 12m</h3><div class="kpi num">X,XX%</div><small class="mu">fonte: BCB · mensal</small></div>
+      <div class="card" data-dica="Dólar|Câmbio de referência. No programa real, com data e hora de chegada do dado."><h3>Dólar</h3><div class="kpi num">R$ X,XX</div><small class="mu">fonte: ilustrativa</small></div>
+      <div class="card" data-dica="Humor do mercado|Mistura de variação do índice, volatilidade, fluxo e tom das notícias. Não é previsão."><h3>Humor do mercado</h3><div class="kpi am">Neutro</div><div class="bar" style="margin-top:8px"><i style="width:52%"></i></div><small class="mu">confiança baixa: poucos dados hoje</small></div>
+    </div>
+    <div class="grade g2" style="margin-top:14px">
+      <div class="card" id="c-alertas"><h3>Alertas (só avisam)</h3>
+        <ul class="lista">
+          <li><span class="tag vm">risco</span><div>Carteira de papel passou de 40% em um só setor (limite 35%).<br><small class="mu">Guarda · 08:40</small></div></li>
+          <li><span class="tag am">dado</span><div>Fonte de notícias atrasada há 3 h; sentimento de hoje fica em “baixa confiança”.<br><small class="mu">Dados · 08:15</small></div></li>
+          <li><span class="tag az">agenda</span><div>Resultado trimestral de ABCD3 na quarta, após o fechamento.<br><small class="mu">Dados · ontem</small></div></li>
+          <li><span class="tag am">regra</span><div>A regra de imposto “isenção R$ 20 mil/mês” vence a conferência em 30 dias.<br><small class="mu">Guarda</small></div></li>
+        </ul></div>
+      <div class="card"><h3>Carteira de papel</h3><div class="kpi num">R$ 100.000,00 <small>(valor inicial fictício)</small></div>
+        <svg viewBox="0 0 400 110" width="100%" id="mini-cart"></svg>
+        <small class="mu">Linha ilustrativa. No programa real: carteira × CDI × Ibovespa, depois de custos.</small></div>
+    </div>
+  </section>
+
+  <!-- ATIVO -->
+  <section class="tela" id="t-ativo">
+    <h1>ABCD3 <small class="mu" style="font-size:15px;font-weight:400">· Mercantil ABCD (empresa fictícia) · varejo</small></h1>
+    <p class="sub">Gráfico diário · indicadores · tese a favor e contra · parecer</p>
+    <div class="grade" style="grid-template-columns:2fr 1fr">
+      <div class="card cartao" id="c-grafico" style="padding-bottom:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div class="sel" style="margin:0"><button class="bt mini on">1D</button><button class="bt mini">1S</button><button class="bt mini">1M</button><button class="bt mini">1A</button></div>
+          <div class="sel" style="margin:0"><button class="bt mini on" data-dica="Média 9|Média móvel de 9 dias.">M9</button><button class="bt mini on" data-dica="Média 21|Média móvel de 21 dias.">M21</button><button class="bt mini" data-dica="Volume|Mostra o volume negociado embaixo do gráfico.">Vol</button><button class="bt mini" id="bt-pino" data-dica="Marcar ponto|Clique no gráfico para pôr um pino e falar ou escrever um comentário sobre aquele ponto.">📍 Marcar</button></div>
+        </div>
+        <svg viewBox="0 0 640 300" width="100%" id="grafico"></svg>
+        <div id="pinos"></div>
+        <div class="mu" style="font-size:13px;padding:2px 4px 6px">Leitura automática: <span id="leitura">tendência de alta de médio prazo; resistência perto de R$ X,XX; volume caindo nos últimos 5 dias (ilustrativo).</span></div>
+      </div>
+      <div class="card" id="c-indic"><h3>Indicadores (semáforo)</h3>
+        <table>
+          <tr><td>P/L</td><td class="num r">X,X</td><td><span class="tag vd">abaixo do setor</span></td></tr>
+          <tr><td>ROE</td><td class="num r">XX%</td><td><span class="tag vd">forte</span></td></tr>
+          <tr><td>Dívida/EBITDA</td><td class="num r">X,X×</td><td><span class="tag am">atenção</span></td></tr>
+          <tr><td>Margem líquida</td><td class="num r">X,X%</td><td><span class="tag vm">caindo</span></td></tr>
+          <tr><td>Dividend yield</td><td class="num r">X,X%</td><td><span class="tag az">no setor</span></td></tr>
+          <tr><td>Liquidez diária</td><td class="num r">R$ X mi</td><td><span class="tag vd">alta</span></td></tr>
+        </table>
+        <small class="mu">Cada linha abre o histórico de anos e a fonte (CVM, ITR 3T26).</small>
+      </div>
+    </div>
+    <div class="grade g2" style="margin-top:14px">
+      <div class="card" id="c-tese"><h3>Tese a favor (touro) e contra (urso)</h3>
+        <div class="fala touro"><b class="vd">Touro</b><br>Margem bruta estável e vendas mesmas-lojas subindo [DFP 2025, p.12]; dívida em queda no trimestre [ITR 3T26, p.8].</div>
+        <div class="fala urso"><b class="vm">Urso</b><br>Margem líquida caindo há 3 trimestres [ITR]; juros altos pesam na despesa financeira; notícia de aumento de custo de frete [fonte: Pesquisador, 05/12].</div>
+        <small class="mu">Cada frase tem fonte. Sem fonte, o Árbitro descarta.</small></div>
+      <div class="card" id="c-parecer"><h3>Parecer do Árbitro</h3>
+        <div class="kpi am">Evidência mista <small>· confiança: média</small></div>
+        <p class="mu" style="margin:6px 0 4px;font-size:13px">Marcador visual: <span class="conf ok" style="margin-left:0">confiante</span> = confiança alta e com prova; <span class="conf demais" style="margin-left:0">confiante demais</span> = alta sem prova. Só avisa, não bloqueia.</p><p class="mu" style="margin:6px 0 10px">Não há “compre” nem “venda” aqui. Há hipóteses, evidências a favor, evidências contra e o que falta saber.</p>
+        <button class="bt pri" id="bt-porque" data-dica="Por quê?|Abre o caminho completo: dado → indicador → regra → conclusão, com a fonte de cada passo.">❓ Por quê?</button>
+        <button class="bt" id="bt-diario" data-dica="Gravar no diário|Grava o parecer de hoje com data e motivo, antes do resultado. Depois o programa compara com o que aconteceu.">📓 Gravar no diário</button></div>
+    </div>
+  </section>
+
+  <!-- MESA -->
+  <section class="tela" id="t-mesa">
+    <h1>Mesa de agentes</h1>
+    <p class="sub">Os papéis trabalham em paralelo, o touro e o urso debatem e o Árbitro confere as fontes. Estudo: ABCD3.</p>
+    <div class="grade g4" id="papeis">
+      <div class="papel"><b>Analista de números</b><small>lendo ITR 3T26… <span class="vd">pronto</span></small></div>
+      <div class="papel"><b>Analista de gráfico</b><small><span class="vd">pronto</span> · 4 níveis marcados</small></div>
+      <div class="papel"><b>Notícias e sentimento</b><small><span class="am">baixa confiança</span> · fonte atrasada</small></div>
+      <div class="papel"><b>Analista de macro</b><small><span class="vd">pronto</span></small></div>
+      <div class="papel"><b>Leitor de documentos</b><small><span class="vm">Leitor fechado</span> · usando leitura anterior</small></div>
+      <div class="papel p2"><b>Ouvinte de teleconferência</b><small>fase 2</small></div>
+      <div class="papel p2"><b>Gráfico por imagem</b><small>fase 2</small></div>
+      <div class="papel"><b>Gestor de risco</b><small><span class="vd">pronto</span></small></div>
+    </div>
+    <div class="grade g2" style="margin-top:14px">
+      <div class="card" id="c-debate"><h3>Debate (2 rodadas)</h3>
+        <div class="fala touro"><b class="vd">Touro · rodada 1</b><br>A margem bruta se sustenta mesmo com o frete mais caro.</div>
+        <div class="fala urso"><b class="vm">Urso · rodada 1</b><br>A margem <i>líquida</i> é a que importa e está caindo; a despesa financeira cresce mais que a venda.</div>
+        <div class="fala touro"><b class="vd">Touro · rodada 2</b><br>A dívida caiu; a despesa financeira deve ceder se o juro ceder.</div>
+        <div class="fala urso"><b class="vm">Urso · rodada 2</b><br>Isso depende da Selic, que o próprio painel de macro marca como incerta.</div>
+        <div class="fala arb"><b class="am">Árbitro</b><br>Ponto de choque: a despesa financeira. Falta a abertura da dívida por vencimento; pedir ao Leitor.</div>
+      </div>
+      <div class="card" id="c-afirmacoes"><h3>Conferência de fontes do Árbitro</h3>
+        <table>
+          <tr><th>Afirmação</th><th>Fonte</th><th>Situação</th></tr>
+          <tr><td>Dívida caiu no trimestre</td><td class="mu">ITR 3T26 p.8</td><td><span class="tag vd">confirmada</span></td></tr>
+          <tr><td>Margem líquida caiu 3 trimestres</td><td class="mu">ITR/DFP</td><td><span class="tag vd">confirmada</span></td></tr>
+          <tr><td>Frete subiu 12%</td><td class="mu">1 notícia</td><td><span class="tag am">1 fonte só</span></td></tr>
+          <tr><td>“Empresa vai recomprar ações”</td><td class="mu">—</td><td><span class="tag vm">sem fonte: descartada</span></td></tr>
+        </table>
+        <p class="mu" style="margin-bottom:0">O que não tem fonte sai do parecer e fica registrado como descartado.</p></div>
+    </div>
+  </section>
+
+  <!-- LAB -->
+  <section class="tela" id="t-lab">
+    <h1>Laboratório</h1>
+    <p class="sub">Escreva a ideia em português. O programa a transforma em regra, testa com custos e impostos e mostra se passa na prova.</p>
+    <div class="card" id="c-regra"><h3>Regra</h3>
+      <textarea class="regra" id="regra">Comprar ABCD3 quando a média de 9 dias cruzar a de 21 para cima e o volume for maior que a média de 20 dias. Vender quando cruzar para baixo. Operar no máximo 10% da carteira.</textarea>
+      <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap">
+        <button class="bt pri" id="bt-testar" data-dica="Testar|Roda o teste honesto: dados com data de chegada, custos, imposto, fora da amostra e robustez.">▶ Testar com prova honesta</button>
+        <span class="chip" data-dica="Contador de tentativas|Quantas variações desta ideia já foram testadas. A nota é descontada por este número, porque quem testa muito acha sorte.">tentativas até aqui: <b class="num">37</b></span>
+        <span class="chip" data-dica="Período|Janela do teste. Os últimos 20% ficam trancados até o fim (fora da amostra).">2019–2026 · últimos 20% trancados</span>
+      </div></div>
+    <div class="grade g4" style="margin-top:14px" id="c-kpi">
+      <div class="card"><h3>Retorno bruto</h3><div class="kpi num vd">+X,X%</div><small class="mu">antes de custos</small></div>
+      <div class="card"><h3>Depois de custos e IR</h3><div class="kpi num vm">−X,X%</div><small class="mu">corretagem, emolumentos, 15% swing</small></div>
+      <div class="card"><h3>Fora da amostra</h3><div class="kpi num vm">−X,X%</div><small class="mu">dados que o teste não viu</small></div>
+      <div class="card"><h3>Nota ajustada</h3><div class="kpi num vm">X,X</div><small class="mu">descontada por 37 tentativas</small></div>
+    </div>
+    <div class="grade g2" style="margin-top:14px">
+      <div class="card"><h3>Curva da estratégia × comprar e segurar × CDI</h3><svg viewBox="0 0 520 220" width="100%" id="equity"></svg>
+        <small class="mu"><span style="color:var(--ac)">━</span> estratégia depois de custos · <span style="color:var(--az)">━</span> comprar e segurar · <span class="mu">━</span> CDI</small></div>
+      <div class="card" id="c-robustez"><h3>Robustez: e se eu mexer nos parâmetros?</h3>
+        <table class="heat"><tr><th></th><th>M7</th><th>M9</th><th>M11</th></tr>
+          <tr><th>M19</th><td style="background:#3d2325">−3,1</td><td style="background:#3d2325">−1,2</td><td style="background:#3d2325">−4,0</td></tr>
+          <tr><th>M21</th><td style="background:#3d2325">−2,2</td><td style="background:#3b3220">+0,4</td><td style="background:#3d2325">−2,7</td></tr>
+          <tr><th>M23</th><td style="background:#3d2325">−5,0</td><td style="background:#3d2325">−0,8</td><td style="background:#3d2325">−3,3</td></tr></table>
+        <small class="mu">Só o ponto central é positivo e por pouco: sinal de ajuste à sorte.</small>
+        <div style="margin-top:10px"><b>Prova ao vivo em papel:</b> semana <span class="num">3</span> de <span class="num">12</span> <div class="bar" style="margin-top:4px"><i style="width:25%"></i></div></div></div>
+    </div>
+    <div class="card" style="margin-top:14px;border-color:#5e2f31" id="c-veredito"><h3 class="vm">Veredito do Guarda: NÃO passou</h3>
+      <p style="margin:0">Depois de custos e imposto a regra perde para <i>comprar e segurar</i> e para o CDI; fora da amostra fica negativa; só um ponto de parâmetro é positivo. O programa não chama isso de estratégia.</p></div>
+  </section>
+
+  <!-- CARTEIRA -->
+  <section class="tela" id="t-carteira">
+    <h1>Carteira e risco</h1>
+    <p class="sub">Carteira de papel. Sem dinheiro real.</p>
+    <div class="grade" style="grid-template-columns:2fr 1fr">
+      <div class="card" id="c-posicoes"><h3>Posições de papel</h3>
+        <table><tr><th>Ativo</th><th>Setor</th><th class="r">Peso</th><th class="r">Resultado</th></tr>
+          <tr><td>ABCD3</td><td>Varejo</td><td class="num r">22%</td><td class="num r vd">+X,X%</td></tr>
+          <tr><td>MODL4</td><td>Energia</td><td class="num r">18%</td><td class="num r vm">−X,X%</td></tr>
+          <tr><td>EXMP11 (FII)</td><td>Imóveis</td><td class="num r">20%</td><td class="num r vd">+X,X%</td></tr>
+          <tr><td>FICT3</td><td>Varejo</td><td class="num r">20%</td><td class="num r vm">−X,X%</td></tr>
+          <tr><td>Caixa (CDI)</td><td>—</td><td class="num r">20%</td><td class="num r">+X,X%</td></tr></table>
+        <small class="mu">Concentração: Varejo 42% (limite 35%) <span class="tag vm">acima</span></small></div>
+      <div class="card" id="c-risco"><h3>Risco</h3>
+        <div>Queda máxima (histórica) <b class="num vm">−XX%</b></div><div class="bar"><i style="width:40%;background:var(--vm)"></i></div>
+        <div style="margin-top:8px">Volatilidade <b class="num am">XX%</b></div><div class="bar"><i style="width:55%;background:var(--am)"></i></div>
+        <div style="margin-top:8px">Liquidez <b class="num vd">boa</b></div><div class="bar"><i style="width:80%;background:var(--vd)"></i></div>
+        <div style="margin-top:8px">Concentração <b class="num vm">alta</b></div><div class="bar"><i style="width:75%;background:var(--vm)"></i></div></div>
+    </div>
+    <div class="card" style="margin-top:14px" id="c-eseif"><h3>E se…? (simulação de choque)</h3>
+      <div class="sel" id="choques"><button class="bt on" data-r="Selic +2 pontos: a carteira de papel cairia perto de 4,1% (estimativa ilustrativa), com mais efeito em Varejo e FIIs.">Selic +2 pontos</button><button class="bt" data-r="Dólar +10%: efeito pequeno (−0,6%), a carteira tem pouca exposição externa. Ilustrativo.">Dólar +10%</button><button class="bt" data-r="Queda de 15% no índice: perda estimada de 11% na carteira de papel; o limite de risco de 10% seria ultrapassado e o Guarda avisaria. Ilustrativo.">Índice −15%</button></div>
+      <p id="eseif-res" style="margin:6px 0 0">Selic +2 pontos: a carteira de papel cairia perto de 4,1% (estimativa ilustrativa), com mais efeito em Varejo e FIIs.</p></div>
+  </section>
+
+  <!-- LEITOR -->
+  <section class="tela" id="t-leitor">
+    <h1>Leitor</h1>
+    <p class="sub">Arraste um PDF, um print de gráfico ou um áudio. O Leitor extrai, mostra o que entendeu e diz o quanto confia.</p>
+    <div class="dropzone" id="drop" data-dica="Arraste aqui|Aceita PDF (digital ou escaneado), imagem de gráfico e áudio ou vídeo de teleconferência. No programa real, abre o seletor de arquivos.">⬇ Solte um arquivo aqui ou <button class="bt mini" id="bt-arq">escolher arquivo</button></div>
+    <div class="sel" id="exemplos"><button class="bt on" data-x="pdf">📄 Balanço (PDF)</button><button class="bt" data-x="img">🖼️ Print de gráfico</button><button class="bt" data-x="aud">🎙️ Teleconferência (áudio)</button></div>
+    <div class="grade g2" id="leitura-res"></div>
+  </section>
+
+  <!-- DIÁRIO -->
+  <section class="tela" id="t-diario">
+    <h1>Diário</h1>
+    <p class="sub">Só acrescenta: nada se edita e nada se apaga. Guardado no programa Guarda.</p>
+    <div class="card"><table id="tb-diario">
+      <tr><th>Quando</th><th>Decisão (gravada antes)</th><th>Motivo</th><th>Depois</th><th class="r">Acerto</th></tr>
+      <tr><td class="mu">01/12 09:10</td><td>Hipótese: ABCD3 lateral por 30 dias</td><td class="mu">margem líquida caindo; sem gatilho</td><td class="vd">confirmou</td><td class="r"><span class="tag vd">acertou</span></td></tr>
+      <tr><td class="mu">24/11 18:02</td><td>Hipótese: MODL4 sobe 5% em 20 dias</td><td class="mu">cruzamento de médias</td><td class="vm">−1,8%</td><td class="r"><span class="tag vm">errou</span></td></tr>
+      <tr><td class="mu">17/11 08:30</td><td>Hipótese: FICT3 volatilidade alta no resultado</td><td class="mu">calendário de resultados</td><td class="vd">confirmou</td><td class="r"><span class="tag vd">acertou</span></td></tr>
+    </table>
+    <p class="mu" style="margin:10px 0 0">Taxa de acerto: <b class="num">2 de 3</b> — <b>amostra pequena demais para concluir qualquer coisa</b>. O programa só mostra “tendência” depois de 30 registros.</p></div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="tela" id="t-ajustes">
+    <h1>Fontes e ajustes</h1>
+    <p class="sub">De onde vem cada número, com licença e data. As regras de imposto e de regulação têm data de vigência e se editam aqui.</p>
+    <div class="card" id="c-fontes"><h3>Fontes</h3>
+      <table><tr><th>Fonte</th><th>O que dá</th><th>Licença / uso</th><th>Chegou</th><th></th></tr>
+        <tr><td>CVM dados abertos</td><td>balanços, cadastro</td><td class="mu">aberto</td><td class="num">hoje 07:40</td><td><span class="tag vd">ok</span></td></tr>
+        <tr><td>Banco Central (SGS)</td><td>Selic, IPCA</td><td class="mu">aberto</td><td class="num">hoje 09:02</td><td><span class="tag vd">ok</span></td></tr>
+        <tr><td>brapi.dev</td><td>cotação, histórico</td><td class="mu">plano grátis; informativo e educacional</td><td class="num">hoje 09:10</td><td><span class="tag vd">ok</span></td></tr>
+        <tr><td>yfinance (Yahoo)</td><td>apoio de conferência</td><td class="mu">só pessoal; dados não são livres</td><td class="num">ontem</td><td><span class="tag am">atrasada</span></td></tr>
+        <tr><td>Pesquisador (internet)</td><td>notícias, fatos relevantes</td><td class="mu">cada página com a sua licença</td><td class="num">há 3 h</td><td><span class="tag am">atrasada</span></td></tr></table></div>
+    <div class="grade g2" style="margin-top:14px">
+      <div class="card" id="c-imposto"><h3>Regras de imposto (com vigência)</h3>
+        <table><tr><td>Swing trade, ações</td><td class="num">15%</td><td class="mu">vigente desde 2005 · conferir 01/2027</td></tr>
+          <tr><td>Day trade</td><td class="num">20%</td><td class="mu">idem</td></tr>
+          <tr><td>Isenção de vendas no mês (ações à vista)</td><td class="num">R$ 20.000</td><td class="mu">conferir: a MP 1.303 foi rejeitada, segundo uma fonte</td></tr></table>
+        <small class="mu">Se a lei mudar, o doug edita aqui e o Contador recalcula. Não sou advogado: conferir com contador.</small></div>
+      <div class="card"><h3>Segurança</h3>
+        <label class="cadeado"><input type="checkbox" checked disabled> Sem dinheiro real (não desliga)</label><br>
+        <label class="cadeado"><input type="checkbox" checked disabled> Nunca escrever “compre/venda”</label><br>
+        <label><input type="checkbox" checked> Pedir fonte para toda afirmação</label><br>
+        <label><input type="checkbox"> Mostrar a Mesa no celular (deitado, com PIN)</label>
+        <div style="margin-top:10px"><button class="bt" id="bt-padrao" data-dica="Restaurar o padrão|Volta todas as opções ao que veio de fábrica.">↺ Restaurar o padrão</button></div></div>
+    </div>
+  </section>
+
+  <!-- PROGRAMAS -->
+  <section class="tela" id="t-programas">
+    <h1>Programas ligados</h1>
+    <p class="sub">Cinco programas especialistas, cada um com as suas tarefas, regras e porta, mas reunidos nesta janela única do PREGÃO para parecerem um só. Conversam por chamada local, só dentro do computador.</p>
+    <div class="card"><svg viewBox="0 0 900 420" width="100%" id="mapa">
+      <defs><marker id="seta" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#9aa0ad"/></marker>
+      <marker id="seta2" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto-start-reverse"><path d="M10,0 L0,4 L10,8 z" fill="#9aa0ad"/></marker></defs>
+      <g stroke="#9aa0ad" stroke-width="1.6" fill="none">
+        <path marker-start="url(#seta2)" marker-end="url(#seta)" d="M220,190 L346,190"/>
+        <path marker-start="url(#seta2)" marker-end="url(#seta)" d="M554,190 L676,190"/>
+        <path marker-start="url(#seta2)" marker-end="url(#seta)" d="M450,92 L450,146"/>
+        <path marker-start="url(#seta2)" marker-end="url(#seta)" d="M450,234 L450,316"/>
+        <path marker-end="url(#seta)" d="M120,234 L120,316"/>
+        <path marker-end="url(#seta)" d="M346,50 L226,50"/>
+        <path marker-end="url(#seta)" d="M780,146 L780,84"/>
+        <path marker-end="url(#seta)" d="M708,352 L556,226"/>
+      </g>
+      <g stroke="#6fbf8e" stroke-width="1.3" stroke-dasharray="5 4" fill="none" marker-end="url(#seta)"><path d="M346,70 C300,90 260,120 214,160"/></g>
+      <g font-family="Segoe UI">
+        <rect x="350" y="150" width="200" height="80" rx="14" fill="#2a2417" stroke="#e0b862"/><text x="450" y="182" text-anchor="middle" style="fill:#f5e3ae;font:600 16px 'Segoe UI'">PLENÁRIO · 47950</text><text x="450" y="206" text-anchor="middle" style="font:12px 'Segoe UI'">mesa de análise · debate</text>
+        <rect x="20" y="150" width="200" height="80" rx="14" fill="#1f2f43" stroke="#7aa7d9"/><text x="120" y="182" text-anchor="middle" style="fill:#cfe1f5;font:600 16px 'Segoe UI'">ATALAIA · 47951</text><text x="120" y="206" text-anchor="middle" style="font:12px 'Segoe UI'">dados · data e licença</text>
+        <rect x="350" y="10" width="200" height="80" rx="14" fill="#1f3a2c" stroke="#6fbf8e"/><text x="450" y="42" text-anchor="middle" style="fill:#cdebd9;font:600 16px 'Segoe UI'">LENTE · 47952</text><text x="450" y="66" text-anchor="middle" style="font:12px 'Segoe UI'">lê PDF · gráfico · áudio</text>
+        <rect x="680" y="150" width="200" height="80" rx="14" fill="#2f2540" stroke="#a98bd9"/><text x="780" y="182" text-anchor="middle" style="fill:#e0d3f3;font:600 16px 'Segoe UI'">PROVADOR · 47953</text><text x="780" y="206" text-anchor="middle" style="font:12px 'Segoe UI'">prova de regras</text>
+        <rect x="350" y="320" width="200" height="80" rx="14" fill="#3d2325" stroke="#d9777a"/><text x="450" y="352" text-anchor="middle" style="fill:#f3cfd0;font:600 16px 'Segoe UI'">SENTINELA · 47954</text><text x="450" y="376" text-anchor="middle" style="font:12px 'Segoe UI'">veto · diário</text>
+        <rect x="20" y="20" width="200" height="60" rx="12" fill="none" stroke="#666" stroke-dasharray="5 4"/><text x="120" y="55" text-anchor="middle" style="font:13px 'Segoe UI'">Ocrota (OCR de PDF)</text>
+        <rect x="680" y="20" width="200" height="60" rx="12" fill="none" stroke="#666" stroke-dasharray="5 4"/><text x="780" y="55" text-anchor="middle" style="font:13px 'Segoe UI'">MCR (padrões)</text>
+        <rect x="20" y="320" width="200" height="60" rx="12" fill="none" stroke="#666" stroke-dasharray="5 4"/><text x="120" y="355" text-anchor="middle" style="font:13px 'Segoe UI'">Pesquisador · 47910</text>
+        <rect x="680" y="350" width="200" height="60" rx="12" fill="none" stroke="#666" stroke-dasharray="5 4"/><text x="780" y="385" text-anchor="middle" style="font:13px 'Segoe UI'">OTA (só observa a tela)</text>
+      </g>
+      <g style="font:11.5px 'Segoe UI'"><text x="232" y="182">pede dado</text><text x="575" y="182">testa regra</text><text x="462" y="124">lê documento</text><text x="462" y="282">veredito · alerta</text><text x="128" y="284">notícias</text><text x="262" y="42">OCR</text><text x="788" y="118">padrões</text><text x="640" y="320">observa</text><text x="226" y="132" fill="#6fbf8e" style="fill:#6fbf8e">Leitor grava dado</text></g>
+      
+    </svg>
+    <table style="margin-top:10px"><tr><th>Ligação fora das setas principais</th><th>Por quê</th></tr>
+      <tr><td>Provador → Atalaia (<span class="num">como_estava_em</span>)</td><td class="mu">backtest só pode ver o que existia na data</td></tr>
+      <tr><td>Provador → Sentinela (veredito da regra)</td><td class="mu">sem o “ok” da Sentinela, nada aparece como aprovado</td></tr>
+      <tr><td>Lente → Ocrota (seta à esquerda) e Lente → Atalaia (verde tracejado)</td><td class="mu">OCR é do Ocrota; o que a Lente extrai vira dado com origem</td></tr></table></div>
+    <div class="grade g3" style="margin-top:14px">
+      <div class="card"><h3>Por que separados?</h3><ul style="margin:0;padding-left:18px"><li>ritmos diferentes</li><li>pesados rodam um por vez</li><li>a Sentinela precisa poder dizer “não”</li><li>Atalaia e Lente servem a outros programas</li><li>cada tarefa tem um só dono (sem redundância)</li></ul></div>
+      <div class="card"><h3>Como conversam</h3><p style="margin:0">Chamada local <span class="num">127.0.0.1</span> com ação e evidência (fonte, data, hash). Se um estiver fechado, o outro avisa e segue.</p></div>
+      <div class="card"><h3>Onde ficam</h3><p style="margin:0" class="num">E:\PROJETOS\BOLSA DE VALORES\PREGAO_*</p></div>
+    </div>
+  </section>
+
+  </main>
+</div>
+<div id="dica"></div><div id="toast"></div>
+<div id="modal"><div class="caixa" id="mcx"></div></div>
+
+<script src="tour.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>e.style.display='none',4200);}
+function ir(nome){ if(!document.getElementById('t-'+nome))return; $('section.tela').forEach(s=>s.classList.toggle('on',s.id==='t-'+nome)); $$('#menu button').forEach(b=>b.classList.toggle('on',b.dataset.tela===nome)); $('main').scrollTop=0; if(innerWidth<=760)window.scrollTo(0,0); if(window.__apos) window.__apos(nome); }
+window.irTela = ir;
+$$('#menu button').forEach(b=>b.onclick=()=>ir(b.dataset.tela));
+$$('[data-ir]').forEach(a=>a.onclick=e=>{e.preventDefault();ir(a.dataset.ir)});
+
+// balão ao passar o mouse (nome + descrição), como no CIS
+const dica=$('#dica');
+function mostrarDica(el){
+  if(!el){dica.style.display='none';return;}
+  const [n,d]=el.dataset.dica.split('|'), titulo=document.createElement('b');titulo.textContent=n;dica.replaceChildren(titulo,document.createTextNode(d||''));dica.style.display='block';
+  const r=el.getBoundingClientRect();let x=Math.min(r.left,innerWidth-dica.offsetWidth-8),y=r.bottom+8;if(y+dica.offsetHeight>innerHeight)y=r.top-dica.offsetHeight-8;dica.style.left=Math.max(8,x)+'px';dica.style.top=Math.max(8,Math.min(y,innerHeight-dica.offsetHeight-8))+'px';
+}
+document.addEventListener('mouseover',e=>mostrarDica(e.target.closest?.('[data-dica]')));
+document.addEventListener('focusin',e=>mostrarDica(e.target.closest?.('[data-dica]')));
+document.addEventListener('focusout',()=>dica.style.display='none');
+document.addEventListener('mouseout',e=>{if(!e.relatedTarget?.closest?.('[data-dica]'))dica.style.display='none';});
+
+// números de exemplo sempre iguais (semente fixa)
+function rnd(seed){let s=seed;return()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296;};}
+function serie(n,seed,ini){const r=rnd(seed);let p=ini,o=[];for(let i=0;i<n;i++){const a=p,mov=(r()-0.47)*2.2;const f=a+mov,max=Math.max(a,f)+r()*1.1,min=Math.min(a,f)-r()*1.1;o.push({a,f,max,min});p=f;}return o;}
+function mm(d,k){return d.map((_,i)=>i<k-1?null:d.slice(i-k+1,i+1).reduce((s,x)=>s+x.f,0)/k);}
+function grafico(){
+  const d=serie(70,7,50),W=640,H=300,L=8,R=8,T=12,B=22,mx=Math.max(...d.map(x=>x.max)),mn=Math.min(...d.map(x=>x.min));
+  const X=i=>L+(W-L-R)*(i+.5)/d.length,Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));let s='';
+  for(let g=0;g<5;g++){const y=T+(H-T-B)*g/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#262a36"/>`;}
+  d.forEach((c,i)=>{const cor=c.f>=c.a?'#6fbf8e':'#d9777a',x=X(i),w=(W-L-R)/d.length*.6;s+=`<line x1="${x}" x2="${x}" y1="${Y(c.max)}" y2="${Y(c.min)}" stroke="${cor}"/><rect x="${x-w/2}" y="${Y(Math.max(c.a,c.f))}" width="${w}" height="${Math.max(1.5,Math.abs(Y(c.a)-Y(c.f)))}" fill="${cor}"/>`;});
+  [[mm(d,9),'#e0b862'],[mm(d,21),'#7aa7d9']].forEach(([m,c])=>{s+=`<polyline fill="none" stroke="${c}" stroke-width="1.6" points="${m.map((v,i)=>v==null?'':X(i)+','+Y(v)).filter(Boolean).join(' ')}"/>`;});
+  s+=`<text x="${L}" y="${H-6}">eixo de preço e data: ilustrativo, sem valores reais</text>`;
+  $('#grafico').innerHTML=s;
+}
+function linhaMini(){const r=rnd(3);let v=0,p=[];for(let i=0;i<60;i++){v+=(r()-0.46)*3;p.push((10+i*6.4)+','+(75-v*2.2));}$('#mini-cart').innerHTML=`<polyline fill="none" stroke="#e0b862" stroke-width="2" points="${p.join(' ')}"/>`;}
+function equity(){const W=520,H=220,n=80;const mk=(seed,drift,vol)=>{const r=rnd(seed);let v=100,a=[];for(let i=0;i<n;i++){v*=1+drift+(r()-0.5)*vol;a.push(v);}return a;};
+  const A=mk(11,0.0000,0.025),B=mk(5,0.0042,0.03),C=mk(1,0.0035,0.0005),all=[...A,...B,...C],mx=Math.max(...all),mn=Math.min(...all);
+  const P=a=>a.map((v,i)=>(10+i*(W-20)/(n-1))+','+(H-14-(v-mn)/(mx-mn)*(H-30))).join(' ');
+  const x80=10+(W-20)*.8;
+  $('#equity').innerHTML=`<rect x="${x80}" y="6" width="${W-10-x80}" height="${H-20}" fill="#ffffff10"/><text x="${x80+4}" y="18">fora da amostra</text><polyline fill="none" stroke="#9aa0ad" points="${P(C)}"/><polyline fill="none" stroke="#7aa7d9" points="${P(B)}"/><polyline fill="none" stroke="#e0b862" stroke-width="2" points="${P(A)}"/>`;}
+const LEIT={
+ pdf:`<div class="card"><h3>Tabela extraída — Balanço 3T26 (fictício), p.8</h3><table><tr><th>Conta</th><th class="r">3T26</th><th class="r">3T25</th><th>Confiança</th></tr>
+   <tr><td>Receita líquida</td><td class="num r">X.XXX</td><td class="num r">X.XXX</td><td><span class="tag vd">99%</span></td></tr>
+   <tr><td>Dívida bruta</td><td class="num r">X.XXX</td><td class="num r">X.XXX</td><td><span class="tag vd">98%</span></td></tr>
+   <tr><td>Despesa financeira</td><td class="num r">X.XXX</td><td class="num r">X.XXX</td><td><span class="tag am">81% · conferir</span></td></tr></table>
+   <small class="mu">Cada número aponta a página e é conferido contra o CSV oficial da CVM. Divergência vira alerta, não ajuste calado.</small></div>
+   <div class="card"><h3>O que o Leitor entendeu</h3><ul class="lista"><li>📌 <div>Aponta queda da dívida e juros ainda altos (p.9).</div></li><li>⚠️ <div>Nota explicativa 12 muda o critério de reconhecimento da receita (p.31).</div></li><li>❓ <div>Falta a abertura da dívida por vencimento: <b>não está neste PDF</b>.</div></li></ul></div>`,
+ img:`<div class="card"><h3>Gráfico em imagem → série reconstruída</h3><svg viewBox="0 0 400 160" width="100%"><rect width="400" height="160" fill="#14161c"/><polyline fill="none" stroke="#7aa7d9" stroke-width="2" points="10,120 50,100 90,110 130,70 170,80 210,50 250,60 290,40 330,55 370,30"/><polyline fill="none" stroke="#e0b862" stroke-dasharray="4 3" points="10,118 50,102 90,108 130,72 170,82 210,52 250,58 290,42 330,57 370,32"/></svg>
+   <small class="mu"><span class="az">━</span> a imagem · <span class="am">┅</span> reconstruído. Erro médio de preço: <b>X,X%</b> (calculado contra os dados reais quando existem).</small></div>
+   <div class="card"><h3>Padrões vistos no print</h3><ul class="lista"><li><span class="tag az">tendência</span> alta, 3 topos e fundos crescentes</li><li><span class="tag am">candle</span> martelo no 8º candle (peso fraco: volume baixo)</li><li><span class="tag vm">aviso</span> o print não mostra a escala de tempo; a leitura de prazo ficou <b>sem confiança</b></li></ul></div>`,
+ aud:`<div class="card"><h3>Teleconferência de resultados (transcrição)</h3><div class="fala"><small class="mu num">00:03:12 · diretor financeiro</small><br>“…a despesa financeira deve acompanhar a trajetória da Selic nos próximos trimestres…”</div><div class="fala"><small class="mu num">00:21:40 · pergunta de analista</small><br>“…qual é a meta de alavancagem para o ano que vem?” <span class="tag am">resposta evasiva</span></div>
+   <small class="mu">Texto ilustrativo. No programa real: transcrição local, com o tempo de cada fala.</small></div>
+   <div class="card"><h3>Temas e tom</h3><table><tr><td>Dívida e juros</td><td><span class="tag am">cauteloso</span></td></tr><tr><td>Vendas</td><td><span class="tag vd">otimista</span></td></tr><tr><td>Metas do ano</td><td><span class="tag vm">evasivo</span></td></tr></table><small class="mu">Erro de palavras medido em trechos que o doug corrige.</small></div>`};
+function leitor(x){$('#leitura-res').innerHTML=LEIT[x];$$('#exemplos .bt').forEach(b=>b.classList.toggle('on',b.dataset.x===x));}
+$$('#exemplos .bt').forEach(b=>b.onclick=()=>leitor(b.dataset.x));leitor('pdf');
+$('#bt-arq').onclick=()=>toast('Protótipo: aqui abriria o seletor de arquivos e mandaria o PDF/imagem/áudio ao programa Leitor.');
+$$('#choques .bt').forEach(b=>b.onclick=()=>{$$('#choques .bt').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#eseif-res').textContent=b.dataset.r;});
+$('#bt-testar').onclick=()=>{toast('Protótipo: aqui o Laboratório rodaria o teste. Este resultado é um exemplo de “não passou”, de propósito: o programa tem de saber dizer não.');$('#c-veredito').scrollIntoView({behavior:'smooth',block:'center'});};
+$('#bt-novo').onclick=()=>{toast('Protótipo: abriria o assistente “Novo estudo” (ativo → papéis → prazo). Indo para a tela de Ativo.');ir('ativo');};
+$('#bt-aula').onclick=()=>toast('Protótipo: entraria no Modo aula (dados fictícios; nada real gravado).');
+$('#bt-padrao').onclick=()=>toast('Protótipo: voltaria as opções ao padrão de fábrica.');
+$('#bt-arq')&&0;$('#modo-ota').onclick=e=>{e.preventDefault();toast('Protótipo: o OTA observaria a tela da corretora e explicaria. Ele nunca clica em ordem.');};
+$('#chip-fonte').onclick=()=>ir('ajustes');
+$('#bt-diario').onclick=()=>{ir('diario');const t=$('#tb-diario'),l=t.insertRow(1);l.innerHTML='<td class="mu">06/12 agora</td><td>Hipótese: ABCD3 em evidência mista, sem direção clara</td><td class="mu">margem líquida × dívida em queda</td><td class="mu">aguardando</td><td class="r"><span class="tag">pendente</span></td>';toast('Gravado como exemplo (só nesta tela de protótipo). No programa real o Guarda grava sem permitir edição.');};
+$('#bt-porque').onclick=()=>{ $('#mcx').innerHTML=`<h2>Por quê? O caminho do parecer “evidência mista”</h2>
+ <div class="passo"><div class="n">1</div><div><b>Dado:</b> margem líquida 3T26 menor que 2T26 e 1T26.<br><small class="mu">ITR 3T26 p.4 · chegou hoje 07:40 · licença: aberta (CVM)</small></div></div>
+ <div class="passo"><div class="n">2</div><div><b>Indicador:</b> margem líquida caindo 3 trimestres → semáforo “caindo”.<br><small class="mu">regra: queda em 3 trimestres seguidos</small></div></div>
+ <div class="passo"><div class="n">3</div><div><b>Contra-ponto:</b> dívida/EBITDA caiu no trimestre → “atenção”, não “ruim”.<br><small class="mu">ITR 3T26 p.8</small></div></div>
+ <div class="passo"><div class="n">4</div><div><b>Debate:</b> o ponto de choque foi a despesa financeira (2 rodadas).</div></div>
+ <div class="passo"><div class="n">5</div><div><b>Árbitro:</b> 1 afirmação descartada por falta de fonte; resultado: <b>evidência mista, confiança média</b>.</div></div>
+ <button class="bt pri" id="fechar">Fechar</button>`;$('#modal').style.display='flex';$('#fechar').onclick=()=>$('#modal').style.display='none';};
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').style.display='none';};
+// pinos no gráfico
+let pino=false;$('#bt-pino').onclick=()=>{pino=!pino;$('#bt-pino').classList.toggle('on',pino);toast(pino?'Clique no gráfico para pôr um pino. No programa real: 🎤 falar ou digitar o comentário.':'Marcação desligada.');};
+$('#c-grafico').addEventListener('click',e=>{if(!pino||!e.target.closest('svg'))return;const r=$('#c-grafico').getBoundingClientRect(),p=document.createElement('span');p.className='pino';p.textContent='📍 '+($$('#pinos .pino').length+1);p.style.left=(e.clientX-r.left)+'px';p.style.top=(e.clientY-r.top)+'px';$('#pinos').appendChild(p);});
+
+grafico();linhaMini();equity();
+
+// passo a passo com balões (tour.js)
+Tour.registrar({nome:'principal',titulo:'Passo a passo',passos:[
+ {alvo:'#faixa',titulo:'Isto é um protótipo',texto:'Os ativos e os números são inventados para mostrar o desenho. Nada aqui é cotação, dica ou recomendação.'},
+ {alvo:'#chip-papel',titulo:'O cadeado',texto:'Tudo é simulação em carteira de papel. Não existe ordem de corretora nem dinheiro real, e este cadeado não se desliga.'},
+ {alvo:'#busca',titulo:'1º: escolha o ativo',texto:'Digite o código ou o nome. Ações, FIIs, ETFs, BDRs, índices, câmbio e juros.'},
+ {antes:()=>ir('inicio'),alvo:'#bt-novo',titulo:'Ou comece um estudo novo',texto:'O assistente pergunta o ativo (ou uma ideia), os papéis que vão trabalhar e o prazo.'},
+ {antes:()=>ir('painel'),alvo:'#c-alertas',titulo:'O painel do dia',texto:'Alertas só avisam. Quem vigia limites e fontes é o programa Guarda.'},
+ {antes:()=>ir('ativo'),alvo:'#c-grafico',titulo:'2º: leia o gráfico',texto:'Candles, médias e a leitura em texto simples. O botão “Marcar” põe um pino em qualquer ponto para você falar ou escrever.'},
+ {alvo:'#c-tese',titulo:'3º: os dois lados',texto:'O touro e o urso apresentam o melhor argumento a favor e contra. Cada frase tem fonte; sem fonte, é descartada.'},
+ {alvo:'#bt-porque',titulo:'4º: peça o “por quê?”',texto:'Mostra o caminho inteiro: dado → indicador → regra → conclusão, com a fonte de cada passo.'},
+ {antes:()=>ir('mesa'),alvo:'#c-afirmacoes',titulo:'O Árbitro confere',texto:'Cada afirmação é conferida contra a fonte. “Sem fonte” sai do parecer e fica registrado.'},
+ {antes:()=>ir('lab'),alvo:'#c-regra',titulo:'5º: transforme em regra e teste',texto:'Escreva a ideia em português e teste. O contador de tentativas reduz a nota: quem testa muito acha sorte.'},
+ {alvo:'#c-veredito',titulo:'O programa sabe dizer não',texto:'Se depois de custos e impostos a regra perde para comprar e segurar, o veredito é “não passou”.'},
+ {antes:()=>ir('carteira'),alvo:'#c-eseif',titulo:'6º: simule um choque',texto:'“E se a Selic subir 2 pontos?” Estimativa sobre a carteira de papel.'},
+ {antes:()=>ir('leitor'),alvo:'#drop',titulo:'7º: leia um documento',texto:'Solte um PDF, um print de gráfico ou um áudio. O Leitor mostra o que extraiu e o quanto confia.'},
+ {antes:()=>ir('diario'),alvo:'#tb-diario',titulo:'8º: o diário',texto:'A decisão é gravada antes do resultado; nada se edita. Depois compara com o que aconteceu.'},
+ {antes:()=>ir('ajustes'),alvo:'#c-fontes',titulo:'De onde vem cada número',texto:'Fonte, licença e hora de chegada. Fonte atrasada fica marcada.'},
+ {antes:()=>ir('programas'),alvo:'#mapa',titulo:'Os cinco programas',texto:'Plenário, Atalaia, Lente, Provador e Sentinela, ligados por chamadas locais e reunidos nesta janela. Se um fechar, os outros avisam e continuam.'},
+ {antes:()=>ir('inicio'),alvo:'#bt-tutorial',titulo:'Pronto',texto:'Para rever este passo a passo, clique aqui ou aperte F1.'}
+]});
+$('#bt-tutorial').onclick=()=>Tour.iniciar('principal');
+document.addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();Tour.iniciar('principal');}});
+window.__tourVerificar=()=>Tour.verificar('principal');
+})();
+</script>
+</body>
+</html>

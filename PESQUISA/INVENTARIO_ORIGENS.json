@@ -1,0 +1,287 @@
+{
+  "schema": 1,
+  "base_commit": "1ce96c00a41bcaebdfa940e9de83cb75e35b5ead",
+  "archive_count": 43,
+  "unique_blobs": 38,
+  "inventory": [
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Analise-de-acoes-com-Python-master (1).zip",
+      "bytes": 1262128,
+      "git_blob": "6c7d36d01c5a01eadfeed34ed7b813c017a6c6fb",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Analise-de-acoes-com-Python-master.zip",
+      "bytes": 1262128,
+      "git_blob": "6c7d36d01c5a01eadfeed34ed7b813c017a6c6fb",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Analise_Dados_EBAC-main.zip",
+      "bytes": 15323894,
+      "git_blob": "d0f3302f6248adc661722b54d1b73bd7f06d02bd",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Analise_de_rh_-_people_analytics-main.zip",
+      "bytes": 6539226,
+      "git_blob": "2d4dd104f98229b39c771fb9a9e8f7473dc023a5",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Busca-de-cotacoes-e-comparacoes-de-acoes-com-Python-main.zip",
+      "bytes": 105991,
+      "git_blob": "dd29aa2c7ddea7af2bac3a0f6b00f78d67378736",
+      "status": "revisao_parcial",
+      "license": "sem arquivo de licença",
+      "member_count": 4,
+      "finding": "README descreve Yahoo Finance/pandas; notebook não inspecionado."
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Captura-de-dados-MetaTrader5-main.zip",
+      "bytes": 1983,
+      "git_blob": "2639d283f1f627707f9ec92909726fcacfb124fb",
+      "status": "revisao_parcial",
+      "license": "sem arquivo de licença",
+      "member_count": 3,
+      "finding": "Captura via terminal MT5; laço sem limite e tratamento de fuso insuficiente. Não executar."
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Ciencia-de-dados-projetos-master (1).zip",
+      "bytes": 21133702,
+      "git_blob": "ce8f19786b5e78a8db7be85d9448c887a6312f7c",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Ciencia-de-dados-projetos-master.zip",
+      "bytes": 21133702,
+      "git_blob": "ce8f19786b5e78a8db7be85d9448c887a6312f7c",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Curso-Completo-de-Excel-do-Basico-ao-Avancado-main.zip",
+      "bytes": 3899771,
+      "git_blob": "8ae888944afa660fb70c6f88f96634f50b492409",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Curso_Python-main.zip",
+      "bytes": 3118520,
+      "git_blob": "97eff5337c6a12a65cc161d2b7a9464f766f53b6",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Financas-master.zip",
+      "bytes": 3897,
+      "git_blob": "be621130fdd87d5647844be0568d224959040b00",
+      "status": "revisao_parcial",
+      "license": "MIT (Copyright 2020 Adachi)",
+      "member_count": 7,
+      "finding": "Candles calculados a partir de fechamento; comparação por valores posicionais pode desalinhá-los por data. Nova agregação OHLC sem copiar código."
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Investimento-em-renda-variavel-master.zip",
+      "bytes": 5971359,
+      "git_blob": "ad7ddf008c4b91d7abbb143c342373308290dcdf",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/SINACOR-PARSER-main.zip",
+      "bytes": 127522,
+      "git_blob": "c0432feee0d7d6ecc810ae53dda7096757ee029e",
+      "status": "revisao_parcial",
+      "license": "texto GPL versão 3",
+      "member_count": 8,
+      "finding": "Parser pdfplumber de notas, mapeamento de ticker por título e truncamento; README alerta resultados errados. Não incorporar sem revisão."
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Setup-Allegro-Stormer-master.zip",
+      "bytes": 8245,
+      "git_blob": "24150c126eba2d286f2fb756556a3c42d275ea10",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/Stock_Manager-main.zip",
+      "bytes": 46632,
+      "git_blob": "0373ac57a248c9d3c2d4b7a19c4b32c48831d8f7",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/analise-de-ativos-b3-main.zip",
+      "bytes": 405943,
+      "git_blob": "50fc24bfbd2663db2b5ddbcebd671bdccf0faa69",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/banco-de-dados-para-analistas-e-cientistas-de-dados-main.zip",
+      "bytes": 13292026,
+      "git_blob": "7dd844d32435cdf6db94c49feb0ad948bdcbc8ea",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/bolsa-master (1).zip",
+      "bytes": 37140,
+      "git_blob": "728a0c60b944ced6fde4f85bb3ca4d50d9d88113",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/bolsa-master.zip",
+      "bytes": 37140,
+      "git_blob": "728a0c60b944ced6fde4f85bb3ca4d50d9d88113",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/bovespa-rabbitmq-gamoch-ianbandrade-master.zip",
+      "bytes": 252532,
+      "git_blob": "6b4e6f9c220794686ed79effe2273ca9e909f83c",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/buildrun-agregador-de-investimentos-master.zip",
+      "bytes": 339499,
+      "git_blob": "401aff823616c9fe2a0e9d3ad0c79f0a5077fab3",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/cei-crawler-master.zip",
+      "bytes": 19150,
+      "git_blob": "cc0f58522430af564ba04058b1df44ba2bba85e4",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/contradado_todo4-main.zip",
+      "bytes": 2996,
+      "git_blob": "1589291684c8ab23bb55dbb8505000bd97773890",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/da_world_happines-main.zip",
+      "bytes": 235909,
+      "git_blob": "3f897d553824ac88402d89a467a71c538a8495a6",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/data-science-projects-master.zip",
+      "bytes": 7175674,
+      "git_blob": "0e42442ff51444306cf923b8442cad659d0ede31",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/deu_match_todo3-main.zip",
+      "bytes": 2273,
+      "git_blob": "5ed19901d7c3d3dcd190220628ac539d60063806",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/dfp_analyser-main.zip",
+      "bytes": 36936840,
+      "git_blob": "5f640e13d13798a7f5d206ca1fa334e64b046005",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/fale_comigo_p1-main.zip",
+      "bytes": 2846140,
+      "git_blob": "818a2d5942c2ebed2a98c5a96033a656ba66673f",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/ibovespa-prediction-ai-master.zip",
+      "bytes": 3707,
+      "git_blob": "ec49d15217b9a6281d8bdd98cb2c1343e84d1f99",
+      "status": "revisao_parcial",
+      "license": "sem arquivo de licença",
+      "member_count": 2,
+      "finding": "Somente README de metodologia; sem motor identificado."
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/introducao-analise-de-dados-master (1).zip",
+      "bytes": 11338086,
+      "git_blob": "ba26ea53ff8dc523a64248281e0e73b721860aab",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/introducao-analise-de-dados-master.zip",
+      "bytes": 11338086,
+      "git_blob": "ba26ea53ff8dc523a64248281e0e73b721860aab",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/investimentosbolsa-main.zip",
+      "bytes": 10399610,
+      "git_blob": "28681e0b4ffd7a46e19f858753080bf67c9b1b36",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/mapeamento_todo2-main.zip",
+      "bytes": 1784,
+      "git_blob": "c8d76f481d703a89c4c961a77b470aaf016a6cd1",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/mila-dupont-main.zip",
+      "bytes": 1722805,
+      "git_blob": "5d73cdad2de1e8bd6be35400387f3384a244f67b",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/minicurso-analise-descritiva-dados-abertos-master (1).zip",
+      "bytes": 477771,
+      "git_blob": "2766ff0057b529a1b0db1e050a6373cb5afafa6b",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/minicurso-analise-descritiva-dados-abertos-master.zip",
+      "bytes": 477771,
+      "git_blob": "2766ff0057b529a1b0db1e050a6373cb5afafa6b",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/orangeIndicator-main.zip",
+      "bytes": 1113,
+      "git_blob": "71041873f289f7049a173b0b0f2ae9bf55e6d39f",
+      "status": "revisao_parcial",
+      "license": "sem arquivo de licença",
+      "member_count": 3,
+      "finding": "Script de coloração por pivôs/suportes/resistências dependente do Profit. Não copiar."
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/price-checker-master.zip",
+      "bytes": 31016,
+      "git_blob": "57ef1a7ddd9306cc5cc46d59268389f7a92049fb",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/projeto-ifood-main.zip",
+      "bytes": 12190857,
+      "git_blob": "c4a47daee69eabaeacbcbac58fab1a0c570c15bd",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/simulacao-monte-carlo-preco-main.zip",
+      "bytes": 81216,
+      "git_blob": "04301186add29a00a2772258bebd1abb8145f704",
+      "status": "revisao_parcial",
+      "license": "sem arquivo de licença",
+      "member_count": 3,
+      "finding": "README descreve estudo Monte Carlo COGN3/Yahoo. Células do notebook não inspecionadas."
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/sp_licitacoesPy-master.zip",
+      "bytes": 13258,
+      "git_blob": "288cac5d834ee521ae44e10c5d2f2aaf8a57272f",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/trade-jose.zip",
+      "bytes": 15445,
+      "git_blob": "d78df3e6a655f6af49355409af4e63d817a279c7",
+      "status": "metadados_apenas"
+    },
+    {
+      "path": "ORIGEM_D_MY_AI/analise de valores de bolsa de valores de codigo aberto/web-scraping-main.zip",
+      "bytes": 6882,
+      "git_blob": "93cc8dcbf0a833ad5aa54c438c7e88dfe0098d60",
+      "status": "metadados_apenas"
+    }
+  ]
+}
