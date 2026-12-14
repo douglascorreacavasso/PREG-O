@@ -11,6 +11,7 @@
 - **Aval do doug:** página em `Downloads\Feedbacks - Bolsa de Valores PREGÃO (ajustes aplicados 07.12)` (4 itens: pedido inicial, 5 programas sem redundância, nomes novos, marcador "confiante demais"); fonte: `Feedbacks\_montar\entregasjustesolsa.json`. Aguarda o feedback dele.
 
 ### Histórico (mais novo em cima)
+- 14/12: v0.0.23, prévia da rasterização OCR, sobreposição de caixas, limiar e seleção de palavra; quatro scripts compilados, nova CI/visual pendentes.
 - 14/12: migração da base operacional v0.0.22 para PREG-O, ferramenta especializada de BOLSA-DE-VALORES. Acervo original preservado na origem; nova CI pendente.
 - 14/12: v0.0.22, OCR pela interface, validação de contrato e teste HTTP; 200006 verificações sintéticas sem falhas; CI 0.0.21 aprovada, 0.0.20 teve timeout Chromium.
 - 14/12: v0.0.21, adaptador OCR por página ligado ao reconhecedor OCROTA existente, testes de contrato e OCR real preparados para CI Linux; CI anterior ainda em fila.
