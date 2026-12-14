@@ -3,6 +3,7 @@ const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:
 const run=require('node:util').promisify(execFile);
 const {ApiError,VERSION}=require('./routes.cjs'),{MAX_BYTES}=require('./lente-pdf.cjs'),contract=require('./ocr-contract.cjs');
 const MAX_RESPONSE=8*1024*1024;
+const reconstruct=require('./ocr-tables.cjs').reconstruct;
 const digest=b=>createHash('sha256').update(b).digest('hex');
 function verifyPreview(r){
  const p=r.preview;
@@ -21,7 +22,7 @@ async function extract(bytes,opt){
   let out;
   try{out=await run(process.env.PREGAO_PYTHON||'python',[path.join(__dirname,'lente_ocrota.py'),file,'--page',String(opt.page),'--lang',opt.lang,'--ocrota-dir',path.resolve(process.env.PREGAO_OCROTA_DIR),'--preview'],{timeout:175000,maxBuffer:MAX_RESPONSE,killSignal:'SIGKILL',windowsHide:true,env:{...process.env,TMPDIR:dir,TEMP:dir,TMP:dir}})}
   catch(e){throw new ApiError(e.code==='ENOENT'?503:422,e.code==='ENOENT'?'Python local indisponível.':'OCR não concluído. Confira página, versão OCROTA, Python, Poppler e idiomas do Tesseract.')}
-  try{return verifyPreview(contract.validate(JSON.parse(out.stdout),digest(bytes),opt))}catch{throw new ApiError(503,'Resposta OCR incompatível.')}
+  try{const result=verifyPreview(contract.validate(JSON.parse(out.stdout),digest(bytes),opt));return {...result,row_candidates:reconstruct(result)}}catch{throw new ApiError(503,'Resposta OCR incompatível.')}
  }finally{await fs.rm(dir,{recursive:true,force:true})}
 }
 async function forward(bytes,token,port,opt){
@@ -32,7 +33,8 @@ async function forward(bytes,token,port,opt){
   const v=JSON.parse(Buffer.concat(chunks).toString('utf8'));
   if(v.api_version!==VERSION||v.service!=='lente')throw Error('contrato incompatível');
   if(!r.ok)throw new ApiError([400,413,415,422,429,503].includes(r.status)?r.status:503,typeof v.error==='string'?v.error.slice(0,250):'Lente indisponível');
-  return verifyPreview(contract.validate(v.data,digest(bytes),opt));
+  const result=verifyPreview(contract.validate(v.data,digest(bytes),opt));
+  const rows=reconstruct(result);if(JSON.stringify(rows)!==JSON.stringify(result.row_candidates))throw Error('linhas OCR divergentes');return result;
  }catch(e){if(e instanceof ApiError)throw e;throw new ApiError(503,'OCR indisponível ou resposta incompatível.')}
 }
 module.exports={options,extract,forward,verifyPreview};

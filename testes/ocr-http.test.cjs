@@ -26,7 +26,10 @@ async function main(){
   assert.equal(createHash('sha256').update(preview).digest('hex'),result.preview.sha256);
   assert.ok(preview[0]===255&&preview[1]===216&&preview.at(-2)===255&&preview.at(-1)===217);
   assert.throws(()=>require('../src/ocr-http.cjs').verifyPreview({...result,preview:{...result.preview,sha256:'0'.repeat(64)}}),/integridade/);
-  console.log('OCR HTTP: 15 asserções reais em PDF rasterizado, incluindo prévia JPEG.');
+  assert.equal(result.row_candidates.schema,'pregao-ocr-row-candidates-v1');
+  assert.equal(result.row_candidates.approved,false);
+  assert.deepEqual(result.row_candidates,require('../src/ocr-tables.cjs').reconstruct(result));
+  console.log('OCR HTTP: 18 asserções, incluindo prévia e contrato de linhas candidatas.');
  }finally{if(plenario)await plenario.close();if(lente)await lente.close();fs.rmSync(dir,{recursive:true,force:true})}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

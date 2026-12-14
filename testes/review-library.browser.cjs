@@ -19,9 +19,21 @@ async function main(){
   });
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
   const exe=process.env.PREGAO_CHROME||'google-chrome';
-  browser=spawn(exe,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--user-data-dir='+dir,'http://127.0.0.1:'+server.address().port],{stdio:'ignore'});
+  browser=spawn(exe,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--user-data-dir='+dir,'http://127.0.0.1:'+server.address().port],{stdio:['ignore','ignore','pipe'],detached:process.platform!=='win32'});
+  let diagnostics='';browser.stderr.on('data',b=>{diagnostics=(diagnostics+b.toString()).slice(-8000)});
   const failed=new Promise((_,reject)=>{browser.once('error',reject);browser.once('exit',code=>reject(Error('Chromium encerrou: '+code)))});
-  const r=await Promise.race([result,failed]);assert.equal(r.ok,true,r.error);console.log('Biblioteca IndexedDB: '+r.checks+' asserções em Chromium real.');
- }finally{clearTimeout(timer);if(browser){browser.kill();await new Promise(r=>{if(browser.exitCode!==null||browser.signalCode!==null)return r();const t=setTimeout(r,2000);browser.once('exit',()=>{clearTimeout(t);r()})})}if(server){server.closeAllConnections();await new Promise(r=>server.close(r))}fs.rmSync(dir,{recursive:true,force:true,maxRetries:3,retryDelay:100})}
+  let r;try{r=await Promise.race([result,failed])}catch(e){console.error(diagnostics);throw e}assert.equal(r.ok,true,r.error);console.log('Biblioteca IndexedDB: '+r.checks+' asserções em Chromium real.');
+  }finally{
+  clearTimeout(timer);
+  if(browser?.pid){
+   const signal=s=>{try{if(process.platform==='win32')browser.kill(s);else process.kill(-browser.pid,s)}catch(e){if(e.code!=='ESRCH')throw e}};
+   // Encerra também subprocessos Chromium que ainda podem escrever no perfil.
+   signal('SIGTERM');
+   await new Promise(r=>{if(browser.exitCode!==null||browser.signalCode!==null)return r();const t=setTimeout(r,3000);browser.once('exit',()=>{clearTimeout(t);r()})});
+   signal('SIGKILL');
+  }
+  if(server){server.closeAllConnections();await new Promise(r=>server.close(r))}
+  await fs.promises.rm(dir,{recursive:true,force:true,maxRetries:15,retryDelay:200});
+ }
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
