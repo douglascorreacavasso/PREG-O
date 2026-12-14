@@ -256,14 +256,17 @@ function renderOcr(){
  $('ocr-results').hidden=!r;
  $('ocr-summary').textContent=r?'Página '+r.page+' · '+r.words.length+' palavras · '+r.raster_size_px.join(' × ')+' px · '+r.language+' · não revisado.':'';
  $('ocr-words').replaceChildren(...(r?.words||[]).map(w=>tableRow([w.text,w.confidence.toFixed(1),w.box_px.join(', ')])));
- const candidates=r?.row_candidates,alignment=candidates?.column_alignment,headers=candidates?.year_headers;
- const selectedHeader=headers?.selected===0?headers.candidates[0]:null;
- const yearByColumn=new Map((selectedHeader?.assignments||[]).map(a=>[a.column,a.year]));
- $('ocr-year-status').textContent=headers?(selectedHeader?'Cabeçalho candidato: '+selectedHeader.assignments.map(a=>'C'+a.column+' → '+a.year).join(' · ')+' — conferir exercício.':headers.candidates.length>1?'Cabeçalhos concorrentes: associação recusada.':'Nenhum cabeçalho anual suficientemente alinhado.') : '';
- $('ocr-column-status').textContent=alignment?alignment.columns.length+' colunas candidatas · '+alignment.unassigned+' células sem associação'+(alignment.overflow?' · excesso de colunas':'')+' · alinhamento pela borda direita, não por exercício.':'';
+ const candidates=r?.row_candidates,alignment=candidates?.column_alignment,blocks=candidates?.table_blocks?.blocks||[];
+ const rowContext=new Map();
+ for(const b of blocks){
+  const h=b.year_headers,selected=h.selected===null?null:h.candidates[h.selected],years=new Map((selected?.assignments||[]).map(a=>[a.column,a.year]));
+  b.row_indices.forEach((ri,i)=>rowContext.set(ri,{block:b.id,columns:b.column_alignment.assignments[i],years}));
+ }
+ $('ocr-year-status').textContent=candidates?blocks.map(b=>{const h=b.year_headers,s=h.selected===null?null:h.candidates[h.selected];return 'Bloco '+b.id+': '+(s?s.assignments.map(a=>'C'+a.column+' → '+a.year).join(' · '):'ano indefinido')}).join(' | '):'';
+ $('ocr-column-status').textContent=candidates?blocks.length+' blocos candidatos · '+blocks.reduce((n,b)=>n+b.column_alignment.columns.length,0)+' colunas locais · '+blocks.reduce((n,b)=>n+b.column_alignment.unassigned,0)+' células sem associação.':'';
  $('ocr-table-status').textContent=candidates?candidates.rows.length+' linhas candidatas · '+candidates.skipped_geometry+' recusadas por geometria'+(candidates.truncated?' · limite atingido':'')+' · revisão obrigatória.':'';
- $('ocr-table-rows').replaceChildren(...(candidates?.rows||[]) .flatMap((row,ri)=>row.cells.map((cell,ci)=>{
-  const suffix=cell.kind==='percent'?'%':'',tr=tableRow([row.label,alignment?.assignments[ri]?.[ci]??'Indefinida',yearByColumn.get(alignment?.assignments[ri]?.[ci])??'Indefinido',cell.raw,cell.pt===null?'N/D':cell.pt+suffix,cell.en===null?'N/D':cell.en+suffix,cell.confidence.toFixed(1)]);
+ $('ocr-table-rows').replaceChildren(...(candidates?.rows||[]).flatMap((row,ri)=>row.cells.map((cell,ci)=>{
+  const ctx=rowContext.get(ri),col=ctx?.columns[ci],suffix=cell.kind==='percent'?'%':'',tr=tableRow([ctx?.block??'Indefinido',row.label,col??'Indefinida',ctx?.years.get(col)??'Indefinido',cell.raw,cell.pt===null?'N/D':cell.pt+suffix,cell.en===null?'N/D':cell.en+suffix,cell.confidence.toFixed(1)]);
   if(cell.ambiguous)tr.className='pdf-ambiguous';
   const td=document.createElement('td'),button=document.createElement('button');button.type='button';button.textContent='Localizar';button.title='Destacar palavra OCR na prévia';button.addEventListener('click',()=>{$('ocr-focus').value=String(cell.word_index);renderOcrPreview(r,true);$('ocr-preview-scroll').scrollIntoView({block:'nearest'})});td.append(button);tr.append(td);return tr;
  })));
