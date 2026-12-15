@@ -284,6 +284,7 @@ function renderOcr(){
   for(const e of c.evidence){const button=document.createElement('button');button.type='button';button.textContent=accountLabels[e.field]||e.field;button.title='Localizar valor original';button.addEventListener('click',()=>{$('ocr-focus').value=String(e.word_index);renderOcrPreview(r,true);$('ocr-preview-scroll').scrollIntoView({block:'nearest'})});td.append(button)}
   tr.append(td);return tr;
  }));
+ renderExtractionComparison(r);
  renderOcrPreview(r);
  $('ocr-status').textContent=ocrController?'OCR local em andamento.':r?'Resultado disponível para conferência.':'Nenhum OCR desta página nesta sessão.';
 }
@@ -305,6 +306,21 @@ $('ocr-run').addEventListener('click',async()=>{
  finally{clearTimeout(timer);if(ocrController===controller){ocrController=null;renderOcr()}}
 });
 $('ocr-cancel').addEventListener('click',()=>{if(ocrController){ocrController.abort();ocrController=null;renderOcr();$('ocr-status').textContent='Espera interrompida; o serviço pode continuar até terminar.'}});
+function renderExtractionComparison(r){
+ const status=$('ocr-compare-status'),body=$('ocr-compare-rows');body.replaceChildren();
+ if(!r||!pdfResult){status.textContent='';return}
+ let result;
+ try{result=PregaoExtractionCompare.compare(pdfResult,r)}catch(e){status.textContent='Comparação indisponível: '+e.message;return}
+ const names={concordancia_ordinal:'Concordância ordinal',divergencia_ordinal:'Divergência ordinal',inconclusivo:'Inconclusivo',rotulo_ambiguo:'Rótulo repetido/ambíguo',sem_par_ocr:'Sem par no OCR',sem_par_digital:'Sem par digital',quantidade_divergente:'Quantidade de células diferente',extracao_truncada:'Extração truncada',concordancia:'Concordância',divergencia:'Divergência',ausencia:'Ausência',ambiguo:'Ambiguidade',baixa_confianca:'Baixa confiança',tipo_divergente:'Tipo divergente'};
+ status.textContent=Object.entries(result.counts).map(([k,n])=>(names[k]||k)+': '+n).join(' · ')||'Nenhuma linha candidata disponível.';
+ const text=c=>c?c.raw:'—';
+ const locate=(tr,c)=>{const td=document.createElement('td');if(c){const b=document.createElement('button');b.type='button';b.textContent='Localizar';b.title='Destacar valor no OCR';b.addEventListener('click',()=>{$('ocr-focus').value=String(c.word_index);renderOcrPreview(r,true);$('ocr-preview-scroll').scrollIntoView({block:'nearest'})});td.append(b)}tr.append(td);return tr};
+ body.replaceChildren(...result.rows.flatMap(row=>{
+  const label=row.digital?.label||row.ocr?.label||'—';
+  if(!row.cells.length)return [locate(tableRow([label,row.digital?.line??'—','—',row.digital?.cells.map(text).join(' | ')||'—',row.ocr?.cells.map(text).join(' | ')||'—',names[row.status]||row.status]),row.ocr?.cells[0])];
+  return row.cells.map(c=>{const tr=tableRow([label,row.digital?.line??'—',c.ordinal,text(c.digital),text(c.ocr),names[c.status]||c.status]);if(c.status==='divergencia'||c.status==='tipo_divergente')tr.className='pdf-ambiguous';return locate(tr,c.ocr)});
+ }));
+}
 function renderOcrPreview(r,keepSelection=false){
  const canvas=$('ocr-preview'),focus=$('ocr-focus'),selected=keepSelection?focus.value:'',generation=++previewGeneration;
  canvas.hidden=true;canvas.width=1;canvas.height=1;

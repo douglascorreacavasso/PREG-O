@@ -31,7 +31,7 @@ function createServer(role,{token,store,peer,port=PORTS[role],uiToken=null,lente
  if(!validToken(token))throw Error('PREGAO_TOKEN deve conter 64 caracteres hexadecimais');
  const call=peer||makePeer(token),dispatch=makeRouter(role,{core,store,peer:call});
  const uiEnabled=role==='plenario'&&validToken(uiToken)&&uiToken!==token;
- const assets={'/ui/':['index.html','text/html; charset=utf-8'],'/ui/app.js':['app.js','text/javascript; charset=utf-8'],'/ui/style.css':['style.css','text/css; charset=utf-8'],'/ui/financial-chart.js':['financial-chart.js','text/javascript; charset=utf-8'],'/ui/pdf-review.js':['pdf-review.js','text/javascript; charset=utf-8'],'/ui/review-library.js':['review-library.js','text/javascript; charset=utf-8']};
+ const assets={'/ui/':['index.html','text/html; charset=utf-8'],'/ui/app.js':['app.js','text/javascript; charset=utf-8'],'/ui/style.css':['style.css','text/css; charset=utf-8'],'/ui/financial-chart.js':['financial-chart.js','text/javascript; charset=utf-8'],'/ui/pdf-review.js':['pdf-review.js','text/javascript; charset=utf-8'],'/ui/review-library.js':['review-library.js','text/javascript; charset=utf-8'],'/ui/extraction-compare.js':['extraction-compare.js','text/javascript; charset=utf-8']};
  let demoBusy=false,pdfBusy=false;
  const server=http.createServer({requestTimeout:8000,headersTimeout:5000,maxHeaderSize:8192},async(req,res)=>{
    const send=(status,data)=>{if(res.destroyed||res.writableEnded)return;const json=JSON.stringify(data);res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(json)};

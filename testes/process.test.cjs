@@ -11,7 +11,7 @@ async function main(){
   assert.equal(new Set([...stack.children.values()].map(c=>c.pid)).size,5);
   for(const role of ORDER)assert.equal(await healthy(role,stack.token),true);
   const url=new URL(stack.uiUrl),uiToken=url.hash.slice(1);url.hash='';
-  const html=await fetch(url);assert.equal(html.status,200);const markup=await html.text();assert.match(markup,/Laboratório operacional/);assert.match(markup,/review-form/);assert.match(markup,/review-download/);assert.match(markup,/review-import-file/);assert.match(markup,/review-library-panel/);assert.equal((await fetch(url.origin+'/ui/review-library.js')).status,200);assert.equal((await fetch(url.origin+'/ui/pdf-review.js')).status,200);
+  const html=await fetch(url);assert.equal(html.status,200);const markup=await html.text();assert.match(markup,/Laboratório operacional/);assert.match(markup,/review-form/);assert.match(markup,/review-download/);assert.match(markup,/review-import-file/);assert.match(markup,/review-library-panel/);assert.equal((await fetch(url.origin+'/ui/review-library.js')).status,200);assert.equal((await fetch(url.origin+'/ui/pdf-review.js')).status,200);assert.match(markup,/ocr-compare-rows/);assert.equal((await fetch(url.origin+'/ui/extraction-compare.js')).status,200);
   const demoUrl=url.origin+'/ui/demo',body=JSON.stringify({period:9,initial_cash:1000,walk_forward:true,portfolio:[40,30,30],rebalance_every:10,fundamentals:true});
   const headers={'content-type':'application/json',origin:url.origin,authorization:'Bearer '+uiToken};
   assert.equal((await fetch(demoUrl,{method:'POST',headers:{...headers,origin:'https://example.invalid'},body})).status,403);
