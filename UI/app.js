@@ -46,6 +46,9 @@ function renderPortfolio(p){
   const line=(vals,color)=>{const el=document.createElementNS('http://www.w3.org/2000/svg','polyline');el.setAttribute('points',vals.map((v,i)=>(20+760*i/Math.max(1,vals.length-1))+','+(200-180*(v-lo)/span)).join(' '));el.setAttribute('fill','none');el.setAttribute('stroke',color);el.setAttribute('stroke-width','2.5');return el};
   $('rebalance-chart').replaceChildren(line(p.equity,'#e9c575'),line(c.equity,'#8cd3ff'));
  }
+ const tails=[['Estática',p.historical_risk],['Rebalanceada',c?.historical_risk]].filter(([,r])=>r);
+ $('portfolio-tail-summary').textContent=tails.map(([label,r])=>label+': '+r.observations+' retornos fechamento a fechamento; '+r.loss_observations+' perdas ('+pct(r.loss_frequency)+')').join(' | ');
+ $('portfolio-tail-rows').replaceChildren(...tails.flatMap(([label,r])=>r.tail.map(t=>tableRow([label,t.confidence+'%',t.tail_observations_equivalent.toFixed(2),t.status==='descritivo'?pct(t.var_fraction):'N/D',t.status==='descritivo'?pct(t.es_fraction):'N/D',t.status==='descritivo'?money(t.var_amount):'N/D',t.status==='descritivo'?money(t.es_amount):'N/D',t.status==='descritivo'?'Descritivo':'Amostra insuficiente (mín. '+t.minimum_observations+')']))));
  $('portfolio-stress').replaceChildren(...p.stress.map(s=>tableRow(['Todos '+pct(s.shock),money(s.loss),money(s.stressed_equity)])),...p.isolated.map(s=>tableRow([s.instrument+' '+pct(s.shock),money(s.loss),money(s.stressed_equity)])));
 }
 function renderFundamentals(f){

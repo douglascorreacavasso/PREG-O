@@ -29,6 +29,6 @@ function compare(core,holdings,reference,initial,rules,interval){
  }
  const final=equity.at(-1);
  check([fees,turnover,final/initial].every(valid),'resultado inválido');
- return {kind:'rebalanceamento_periodico_sintetico',interval_bars:interval,equity,final_equity:final,return_fraction:final/initial-1,max_drawdown:core.drawdown(equity),fees,traded_value:turnover,events,approved:false,taxes_included:false};
+ return {kind:'rebalanceamento_periodico_sintetico',historical_risk:require('./historical-risk.cjs').describe(equity),interval_bars:interval,equity,final_equity:final,return_fraction:final/initial-1,max_drawdown:core.drawdown(equity),fees,traded_value:turnover,events,approved:false,taxes_included:false};
 }
 module.exports={rebalance,compare};

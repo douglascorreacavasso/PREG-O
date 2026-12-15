@@ -15,9 +15,12 @@ function allocation(raw){
 }
 function correlation(x,y){
  check(x.length===y.length&&x.length>=2&&x.every(finite)&&y.every(finite),'séries incompatíveis');
- const n=x.length,mx=x.reduce((s,v)=>s+v/n,0),my=y.reduce((s,v)=>s+v/n,0);
+ // Constância deve ser testada antes da média: arredondamento pode gerar variância espúria.
+ if(x.every(v=>v===x[0])||y.every(v=>v===y[0]))return null;
+ const sx=x.reduce((m,v)=>Math.max(m,Math.abs(v)),0),sy=y.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
+ const X=x.map(v=>v/sx),Y=y.map(v=>v/sy),n=x.length,mx=X.reduce((s,v)=>s+v/n,0),my=Y.reduce((s,v)=>s+v/n,0);
  let xx=0,yy=0,xy=0;
- for(let i=0;i<n;i++){const a=x[i]-mx,b=y[i]-my;xx+=a*a;yy+=b*b;xy+=a*b}
+ for(let i=0;i<n;i++){const a=X[i]-mx,b=Y[i]-my;xx+=a*a;yy+=b*b;xy+=a*b}
  check([xx,yy,xy].every(finite),'variância inválida');
  if(xx===0||yy===0)return null;
  return Math.max(-1,Math.min(1,(xy/Math.sqrt(xx))/Math.sqrt(yy)));
@@ -58,6 +61,6 @@ function evaluate(core,series,config,rules){
  const stress=[-.10,-.20,-.30].map(shock=>({shock,loss:final*shock,stressed_equity:final*(1+shock)}));
  const isolated=assets.map(a=>({instrument:a.instrument,shock:-.20,loss:-.20*a.value,stressed_equity:final-.20*a.value}));
  const comparison=config.rebalance_every===undefined?null:require('./rebalance.cjs').compare(core,holdings,reference,initial,rules,config.rebalance_every);
- return {comparison,kind:'carteira_estatica_sintetica',approved:false,real_money:false,initial_cash:initial,final_equity:final,return_fraction:final/initial-1,max_drawdown:core.drawdown(equity),fees:assets.reduce((s,a)=>s+a.fee,0),assets,correlation:{instruments:assets.map(a=>a.instrument),observations:reference.length-1,matrix},concentration:{hhi,effective_positions:1/hhi,max_weight:Math.max(...assets.map(a=>a.final_weight))},stress,isolated,equity,mark_to_market:true,taxes_included:false};
+ return {comparison,historical_risk:require('./historical-risk.cjs').describe(equity),kind:'carteira_estatica_sintetica',approved:false,real_money:false,initial_cash:initial,final_equity:final,return_fraction:final/initial-1,max_drawdown:core.drawdown(equity),fees:assets.reduce((s,a)=>s+a.fee,0),assets,correlation:{instruments:assets.map(a=>a.instrument),observations:reference.length-1,matrix},concentration:{hhi,effective_positions:1/hhi,max_weight:Math.max(...assets.map(a=>a.final_weight))},stress,isolated,equity,mark_to_market:true,taxes_included:false};
 }
 module.exports={allocation,correlation,evaluate};
