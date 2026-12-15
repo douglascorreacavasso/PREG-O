@@ -4,6 +4,7 @@ const {token}=require('./pdf-tables.cjs');
 const {align}=require('./ocr-columns.cjs');
 const {detect}=require('./ocr-year-headers.cjs');
 const {partition}=require('./ocr-table-blocks.cjs');
+const {classify}=require('./ocr-accounts.cjs');
 const MAX_ROWS=100,MAX_COLS=12;
 function reconstruct(r){
  if(!r||!Array.isArray(r.words)||r.words.length>5000||!Array.isArray(r.raster_size_px)||r.raster_size_px.length!==2)throw TypeError('OCR inválido');
@@ -44,6 +45,6 @@ function reconstruct(r){
  const column_alignment=align(rows),table_blocks=partition(lines,rows),year_headers=detect(lines,rows,column_alignment);
  // Retain prior page-wide diagnostics; refuse page-wide year assignment across blocks.
  if(table_blocks.blocks.length>1)year_headers.selected=null;
- return {schema:'pregao-ocr-row-candidates-v1',page:r.page,rows,column_alignment,year_headers,table_blocks,skipped_geometry:skipped,truncated,requires_review:true,approved:false};
+ return {schema:'pregao-ocr-row-candidates-v1',page:r.page,rows,column_alignment,year_headers,table_blocks,account_candidates:classify(rows,table_blocks.blocks),skipped_geometry:skipped,truncated,requires_review:true,approved:false};
 }
 module.exports={reconstruct};
