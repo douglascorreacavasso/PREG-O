@@ -274,6 +274,16 @@ function renderOcr(){
   if(cell.ambiguous)tr.className='pdf-ambiguous';
   const td=document.createElement('td'),button=document.createElement('button');button.type='button';button.textContent='Localizar';button.title='Destacar palavra OCR na prévia';button.addEventListener('click',()=>{$('ocr-focus').value=String(cell.word_index);renderOcrPreview(r,true);$('ocr-preview-scroll').scrollIntoView({block:'nearest'})});td.append(button);tr.append(td);return tr;
  })));
+ const audit=candidates?.accounting_checks;
+ $('ocr-audit-status').textContent=audit?audit.consistent+' consistentes · '+audit.divergent+' divergências · '+audit.not_evaluated+' não avaliadas. A consistência aritmética não confirma a exatidão do balanço.':'';
+ $('ocr-audit-rows').replaceChildren(...(audit?.checks||[]).map(c=>{
+  const status={consistente:'Consistente',divergencia:'Divergência',nao_avaliado:'Não avaliado'}[c.status],reason={ano_ou_unidade_indefinidos:'Ano ou unidade indefinidos',dados_ausentes_ambiguos_ou_baixa_confianca:'Dados ausentes, ambíguos ou baixa confiança',sinal_incompativel:'Sinal incompatível'}[c.reason]||'';
+  const tr=tableRow([c.block,c.year??'Indefinido',c.label,status,c.difference??'—',reason,c.evidence.map(e=>(accountLabels[e.field]||e.field)+': '+e.raw).join(' | ')]);
+  if(c.status==='divergencia')tr.className='pdf-ambiguous';
+  const td=document.createElement('td');
+  for(const e of c.evidence){const button=document.createElement('button');button.type='button';button.textContent=accountLabels[e.field]||e.field;button.title='Localizar valor original';button.addEventListener('click',()=>{$('ocr-focus').value=String(e.word_index);renderOcrPreview(r,true);$('ocr-preview-scroll').scrollIntoView({block:'nearest'})});td.append(button)}
+  tr.append(td);return tr;
+ }));
  renderOcrPreview(r);
  $('ocr-status').textContent=ocrController?'OCR local em andamento.':r?'Resultado disponível para conferência.':'Nenhum OCR desta página nesta sessão.';
 }
