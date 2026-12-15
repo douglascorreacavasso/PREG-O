@@ -11,6 +11,7 @@
 - **Aval do doug:** página em `Downloads\Feedbacks - Bolsa de Valores PREGÃO (ajustes aplicados 07.12)` (4 itens: pedido inicial, 5 programas sem redundância, nomes novos, marcador "confiante demais"); fonte: `Feedbacks\_montar\entregasjustesolsa.json`. Aguarda o feedback dele.
 
 ### Histórico (mais novo em cima)
+- 15/12: v0.0.31, comparação ordinal de texto digital × OCR por página/hash, originais preservados; 200015 verificações sintéticas; CI v0.0.30 aprovada.
 - 15/12: v0.0.30, cinco verificações aritméticas de evidências OCR com decimais exatos; 200013 verificações sintéticas; CI v0.0.29 aprovada.
 - 14/12: v0.0.29, sugestões explícitas de moeda/escala por bloco, sem conversão de valores; 200013 verificações sintéticas; CI v0.0.28 aprovada.
 - 14/12: v0.0.28, sugestões contábeis por aliases exatos e alertas de duplicidade/confiança; 200011 verificações sintéticas, CI v0.0.27 aprovada.
