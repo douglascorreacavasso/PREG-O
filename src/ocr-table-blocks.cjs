@@ -1,5 +1,5 @@
 'use strict';
-const {align}=require('./ocr-columns.cjs'),{detect}=require('./ocr-year-headers.cjs');
+const {align}=require('./ocr-columns.cjs'),{detect}=require('./ocr-year-headers.cjs'),{detectUnits}=require('./ocr-units.cjs');
 // Blocos verticais candidatos. Nunca transfere um cabeçalho entre blocos.
 function partition(lines,rows){
  const heights=rows.flatMap(r=>r.cells.map(c=>c.box_px[3]-c.box_px[1])).sort((a,b)=>a-b);
@@ -21,7 +21,7 @@ function partition(lines,rows){
   const lower=i?Math.max(...chunks[i-1].items.map(e=>e.r.box_px[3])):0;
   const eligible=lines.filter(l=>l.words.every(w=>w.b[1]>=lower&&w.b[3]<=top));
   const column_alignment=align(rs),year_headers=detect(eligible,rs,column_alignment);
-  return {id:i+1,reason:c.reason,row_indices:c.items.map(e=>e.i),vertical_range_px:[top,bottom],column_alignment,year_headers,requires_review:true,approved:false};
+  return {id:i+1,reason:c.reason,row_indices:c.items.map(e=>e.i),vertical_range_px:[top,bottom],column_alignment,year_headers,unit_candidates:detectUnits(eligible,top),requires_review:true,approved:false};
  });
  return {schema:'pregao-ocr-table-blocks-v1',gap_threshold_px:gap,blocks,requires_review:true,approved:false};
 }
