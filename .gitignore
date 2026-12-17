@@ -26,3 +26,5 @@ desktop.ini
 *.sqlite-wal
 *.sqlite-shm
 .env
+instalador_gerado/
+_build_instalador/
